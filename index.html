@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--ink:light-dark(#141518,#eceef1);--mute:light-dark(#5b6068,#a3a9b2);--line:light-dark(#e3e5e9,#2a2d33);--card:light-dark(#f6f7f9,#1b1d21);
---b1:#1f5fbf;--b2:#d9a200;--b3:#1f8f4e;--acc:#d7262e;--band:light-dark(#141518,#0b0c0d)}
+--b1:#1f5fbf;--b2:#d9a200;--b3:#1f8f4e;--acc:#e8452c;--band:#e8452c;--hd:light-dark(#d93a22,#ff8a6e);--pur:light-dark(#7b3fbf,#c9a6ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -18,32 +18,32 @@ h1{font-size:clamp(36px,6vw,52px)}h2{font-size:32px}h3{font-size:22px}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 header.band{background:var(--band);color:#fff;padding-bottom:20px}
-header p{margin:6px 0 0;color:#c9ced6}
-.status{display:inline-block;margin-top:12px;font-weight:700;color:#fff;background:var(--acc);padding:4px 12px;border-radius:999px}
+header p{margin:6px 0 0;color:#fff}
+.status{display:inline-block;margin-top:12px;font-weight:700;color:#d93a22;background:#fff;padding:4px 12px;border-radius:999px}
 nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 nav.tabs button{background:transparent;color:#fff;border-color:#ffffff44}
-nav.tabs button[aria-pressed=true]{background:#fff;color:#141518;border-color:#fff}
+nav.tabs button[aria-pressed=true]{background:#fff;color:#d93a22;border-color:#fff}
 input,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
 /* 12-week strip */
-.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;background:var(--band);padding:0 max(5vw,16px) 22px}
-.strip button{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px;height:190px;padding:0;border:0;background:none;color:#fff;border-radius:6px}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;background:var(--card);padding:24px max(5vw,16px) 22px;border-bottom:1px solid var(--line)}
+.strip button{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px;height:190px;padding:0;border:0;background:none;color:var(--ink);border-radius:6px}
 .strip .bar{border-radius:6px 6px 2px 2px;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;font-size:13px;font-weight:700;color:#fff}
-.strip .wk{font:700 15px "Barlow Condensed",Inter,sans-serif;text-align:center;color:#c9ced6}
-.strip button[aria-pressed=true] .wk{color:#fff}
-.strip button[aria-pressed=true] .bar{outline:3px solid #fff;outline-offset:2px}
+.strip .wk{font:700 15px "Barlow Condensed",Inter,sans-serif;text-align:center;color:var(--mute)}
+.strip button[aria-pressed=true] .wk{color:var(--ink)}
+.strip button[aria-pressed=true] .bar{outline:3px solid var(--ink);outline-offset:2px}
 .strip .now .wk::after{content:" ●";color:var(--acc)}
-.blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--band);padding:0 max(5vw,16px) 28px;color:#fff}
-.blocks div{border-top:4px solid;padding-top:8px;font-size:14px;color:#d8dce2}
-.blocks b{display:block;color:#fff;font:700 20px "Barlow Condensed",Inter,sans-serif}
+.blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);padding:0 max(5vw,16px) 24px;color:var(--ink)}
+.blocks div{border-top:4px solid;padding-top:8px;font-size:14px;color:var(--mute)}
+.blocks b{display:block;color:var(--ink);font:700 20px "Barlow Condensed",Inter,sans-serif}
 @media(max-width:600px){.strip{gap:3px}.strip button{height:140px}.strip .bar{font-size:0}.blocks{grid-template-columns:1fr}}
 /* week */
 .weekhead{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
 .weekhead .pill{font-weight:700;padding:3px 10px;border-radius:999px;color:#fff}
 .pager{display:flex;gap:8px}
 .days{display:grid;gap:14px}
-.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.day{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px #0000000f}
 .day.today{border:2px solid var(--acc)}
 .day.rugby{padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;background:transparent}
 .dayhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
@@ -59,7 +59,11 @@ input,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:va
 .ptitle{font-weight:700;font-size:17px}
 .sch{margin:4px 0;padding:0;list-style:none}
 .sch li{display:flex;flex-wrap:wrap;gap:0 10px}
-.sch .kg{font-weight:700;color:var(--acc)}
+.ph{color:var(--hd);font-weight:700;font-size:17px;margin-bottom:4px}.plain .ph{color:var(--mute);font-size:14px;margin:0}
+.tag{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.ln{position:relative;padding-left:20px;margin:2px 0}.ln::before{content:"▸";position:absolute;left:3px;color:var(--mute)}
+.intro{color:var(--mute);margin:2px 0}.mu{color:var(--mute);font-size:15px}.pur{color:var(--pur);font-size:15px}
+.kg{font-weight:700;color:var(--pur)}
 .lines{margin:4px 0;padding-left:20px}
 .note{color:var(--mute);font-size:14px;margin:4px 0}
 .log{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
@@ -146,14 +150,14 @@ footer{color:var(--mute);font-size:14px}
 </ul></div>
 <div><h3>The week</h3>
 <ul>
-<li><b>Monday:</b> Olympic lift, then squat, then a short EMOM or interval piece.</li>
-<li><b>Tuesday (double day):</b> a short morning session of pull and upper-body strength and a quick upper-biased workout, so your legs are fresh for rugby that night.</li><li><b>Wednesday:</b> press strength, then a classic CrossFit workout or benchmark.</li><li><b>Thursday:</b> no session. A 12–15 minute activation routine before rugby.</li>
+<li><b>Monday:</b> Olympic lift, then squat, then a short leg-heavy EMOM. Legs worked, not wrecked, with an easy bike flush to finish.</li>
+<li><b>Tuesday (double day):</b> a short morning session of pull and upper-body strength, then rowing intervals that build towards your 2k. Legs stay fresh for rugby that night.</li><li><b>Wednesday:</b> press strength, then a classic CrossFit workout or benchmark.</li><li><b>Thursday:</b> no session. A 12–15 minute activation routine before rugby.</li>
 <li><b>Friday (day before the match):</b> light technique, gymnastics skill and a slow aerobic AMRAP. Nothing that leaves your legs sore.</li>
 <li><b>Saturday and Sunday:</b> match, then a full rest day.</li>
 </ul></div>
 <div><h3>How to use it</h3>
 <ul>
-<li>Put your maxes in once. Every session then shows kilos.</li>
+<li>Every session is planned at 40–55 minutes, warm-up and cool-down included. Each day shows its rough time.</li><li>Put your maxes in once. Every session then shows kilos.</li>
 <li>Type your top-set weight or score in the box beside each piece, and tick the day when it's done.</li>
 <li>Loads in workouts are standard men's Rx. Scale them to keep the feel the note describes: fast stays fast.</li>
 <li>Your log is saved in this browser on this device.</li>
@@ -206,7 +210,7 @@ const FRI_OLY=[
 const FRI_TECH=[
  "Clean technique, light: tall clean ×3, hang power clean ×3, clean ×2. Build to about 60%. 10 minutes, quality only.",
  "Snatch technique, light: snatch balance 4 × 3 and overhead squat 3 × 5, both easy weights. 10 minutes."];
-const ACC=["Romanian deadlift 3 × 8, moderate, 3 seconds down","Bulgarian split squat 3 × 8 each leg, dumbbells","Romanian deadlift 3 × 5, heavier than block 1"];
+
 const PULL=[
  "Weighted strict pull-up 5 × 3, start around 5 kg (RPE 7)","Weighted strict pull-up 5 × 3, add 2.5–5 kg (RPE 8)","Weighted strict pull-up 5 × 2, heaviest clean reps (RPE 8–9)","Strict pull-ups 3 × 5, bodyweight",
  "Strict chest-to-bar pull-ups 5 × 3","Strict chest-to-bar pull-ups 5 × 4","Weighted strict pull-up 4 × 3 (RPE 8)","Strict pull-ups 3 × 5, bodyweight",
@@ -214,16 +218,16 @@ const PULL=[
 const MON=[
  ["EMOM 12","Rotate each minute: 12 cal row · 10 wall balls 9 kg · 8 burpees over the bar","Hard but steady. Every round should look the same."],
  ["E2MOM × 6","6 power cleans 60 kg + 6 bar-facing burpees","Finish each set in about 60 seconds."],
- ["EMOM 14","Odd: 14 cal bike · Even: 15 kettlebell swings 24 kg","Unbroken swings. Leave 15–20 seconds' rest each minute."],
+ ["EMOM 12","Odd: 14 cal bike · Even: 15 kettlebell swings 24 kg","Unbroken swings. Leave 15–20 seconds' rest each minute."],
  ["EMOM 10","Odd: 10 cal row, easy · Even: 10 air squats + 5 push-ups","Lighter week. Breathe through your nose."],
- ["EMOM 16","Rotate: 15 cal row · 12 alternating DB snatches 22.5 kg · 15 wall balls 9 kg · rest","Keep 10 seconds' rest at least."],
- ["4 × 3 min on, 1 min off","3 power snatches 50 kg · 6 box jumps 60 cm · max cal bike for the rest of the 3 minutes","Score: total calories."],
+ ["EMOM 12","Rotate: 15 cal row · 12 alternating DB snatches 22.5 kg · 15 wall balls 9 kg","Keep 10 seconds' rest at least."],
+ ["3 × 3 min on, 1 min off","3 power snatches 50 kg · 6 box jump-overs 60 cm, step down · max cal bike for the rest of the 3 minutes","Score: total calories."],
  ["EMOM 12","Odd: 5 hang power snatches 50 kg + 5 lateral burpees · Even: 14 cal row","Snatches unbroken and crisp."],
  ["EMOM 10","Odd: 12 cal bike, easy · Even: 8 toes-to-bar, smooth","Lighter week. Practise efficient kipping."],
  ["E2MOM × 6","12 cal row + 3 power clean & jerks 70 kg","The lifts should feel light and fast after the row."],
- ["EMOM 15","Rotate: 12 cal bike · 10 DB box step-overs 22.5 kg · 8 burpees","Steady. Same pace from start to finish."],
+ ["EMOM 12","Rotate: 12 cal bike · 10 DB box step-overs 22.5 kg · 8 burpees","Steady. Same pace from start to finish."],
  ["4 × 2 min on, 1 min off","8 thrusters 43 kg, then max double-unders for the rest of the 2 minutes","Score: total double-unders."],
- ["Flush","10 minutes easy bike, then 10 minutes of hip and shoulder mobility","Test day. Nothing hard after the lifts."]];
+ ["Flush","5 minutes easy bike and some hip mobility","Test day. Nothing hard after the lifts."]];
 const WED=[
  ["For time","Fran: 21-15-9 thrusters 43 kg and pull-ups","Baseline. You'll retest it in week 12, so go hard. Aim under 5 minutes.","time"],
  ["For time, 20 min cap","40 cal row · 30 wall balls 9 kg · 20 power cleans 60 kg · 10 bar muscle-ups · 30 wall balls · 40 cal row","Chipper. Break the cleans early, sets of 5.","time"],
@@ -238,32 +242,31 @@ const WED=[
  ["For time","Elizabeth: 21-15-9 squat cleans 61 kg and ring dips","Fast singles on the cleans.","time"],
  ["For time","Fran retest: 21-15-9 thrusters 43 kg and pull-ups","Beat your week 1 time.","time"]];
 const FRI_AER=[
- ["AMRAP 20, steady","12 cal row · 10 box step-ups · 8 push-ups · 30 s plank"],
- ["AMRAP 24, steady","200 m run · 10 kettlebell deadlifts 32 kg · 10 sit-ups · 5 strict pull-ups"],
- ["AMRAP 20, steady","15 cal bike · 10 DB push press 2 × 15 kg · 10 walking lunges · 10 hollow rocks"],
- ["30 min easy","10 min row · 10 min bike · 10 min ski or row"],
- ["AMRAP 24, steady","12 cal ski or row · 10 toes-to-bar · 10 goblet squats 24 kg"],
- ["AMRAP 20, steady","400 m run · 15 wall balls 9 kg · 10 sit-ups"],
- ["AMRAP 24, steady","10 cal bike · 8 DB box step-ups 15 kg · 6 toes-to-bar · 4 burpee pull-ups"],
- ["3 × 8 min, 2 min easy between","Row, then bike, then run, all at a pace you could talk at"],
- ["AMRAP 20, steady","12 cal row · 10 ring rows · 10 DB thrusters 2 × 12.5 kg"],
- ["AMRAP 24, steady","200 m run · 10 wall balls 9 kg · 5 ring dips · 10 kettlebell swings 24 kg"],
- ["AMRAP 20, steady","15 cal bike · 10 push-ups · 10 box step-ups · 5 bar-facing burpees"],
- ["20 min easy","Bike or row, then 10 minutes' mobility"]];
+ ["AMRAP 18, steady","12 cal row · 10 box step-ups · 8 push-ups · 30 s plank"],
+ ["18 min steady row","Rate 20–22, a pace you could talk at the whole way"],
+ ["AMRAP 18, steady","15 cal bike · 10 DB push press 2 × 15 kg · 10 walking lunges · 10 hollow rocks"],
+ ["20 min easy","10 min row · 10 min bike"],
+ ["AMRAP 18, steady","12 cal ski or row · 10 toes-to-bar · 10 goblet squats 24 kg"],
+ ["2 × 9 min row, 1 min easy between","Conversation pace, the second block a touch quicker"],
+ ["AMRAP 18, steady","10 cal bike · 8 DB box step-ups 15 kg · 6 toes-to-bar · 4 burpee pull-ups"],
+ ["3 × 6 min, 1 min easy between","Row, then bike, then run, all at a pace you could talk at"],
+ ["AMRAP 15, steady","12 cal row · 10 ring rows · 10 DB thrusters 2 × 12.5 kg"],
+ ["15 min steady row","Rate 20–22, a pace you could talk at the whole way"],
+ ["AMRAP 18, steady","15 cal bike · 10 push-ups · 10 box step-ups · 5 bar-facing burpees"],
+ ["8 min easy","Bike or row, nice and light"]];
 const TUE=[
  ["Test","2,000 m row for time","Baseline. You'll retest it in week 12. Rugby tonight, so 10 min easy bike after.","time"],
- ["AMRAP 8","5 strict handstand push-ups · 10 kettlebell swings 24 kg · 15 double-unders","Smooth, steady rounds.","rounds"],
- ["EMOM 10","Odd: 12 cal row · Even: 8 ring dips","Dips unbroken.",""],
- ["10 min easy","Alternate 1 min row and 1 min push-ups + plank","Lighter week.",""],
- ["4 rounds for time","200 m run · 8 handstand push-ups · 8 toes-to-bar","Quick, light feet on the runs.","time"],
- ["AMRAP 10","8 DB push press 2 × 22.5 kg · 8 toes-to-bar · 8 cal bike","Push the pace on the bike.","rounds"],
- ["21-15-9 for time","Cal row and ring push-ups","Under 8 minutes.","time"],
- ["10 min easy","Alternate 1 min bike and 1 min hollow hold + scap pull-ups","Lighter week.",""],
- ["AMRAP 7","3 bar muscle-ups · 6 handstand push-ups · 9 cal row","Muscle-ups unbroken.","rounds"],
- ["EMOM 12","Odd: 2 bar muscle-ups + 6 push-ups · Even: 12 cal bike","Crisp reps every minute.",""],
- ["For time, 10 min cap","50 double-unders · 20 handstand push-ups · 50 double-unders · 20 ring dips","Break the dips early.","time"],
- ["Retest","2,000 m row for time","Beat your week 1 time. Then 10 min easy bike.","time"]];
-const UPPER=[
+ ["6 × 500 m, 2 min rest","Row at your 2k pace + 4 s per 500 m","Even splits, rate 26–30.","pace"],
+ ["4 × 750 m, 2:30 rest","Row at your 2k pace + 3 s per 500 m","Hold the split. The last one is the test.","pace"],
+ ["20 min steady row","Conversation pace, rate 20–22","Lighter week.",""],
+ ["8 × 300 m, 1:30 rest","Row at your 2k pace − 2 s per 500 m","Fast and sharp: strong legs, quick hands away.","pace"],
+ ["5 × 600 m, 2 min rest","Row at your 2k pace","Race pace. Smooth, not panicky.","pace"],
+ ["3 × 1,000 m, 3 min rest","Row at your 2k pace + 2 s per 500 m","Long and steady, close to race pace.","pace"],
+ ["20 min steady row","Conversation pace, rate 20–22","Lighter week.",""],
+ ["4 × 500 m, 2 min rest, then 4 × 250 m, 1 min rest","500s at your 2k pace − 2 s per 500 m (goal pace) · 250s faster","Goal pace is what you'll race in week 12.","pace"],
+ ["2 × 1,000 m, 4 min rest","Row at your 2k pace − 2 s per 500 m (goal pace)","Half a race each. Even splits.","pace"],
+ ["1,000 m, 3 min rest, then 4 × 250 m, 1:30 rest","1,000 m at your 2k pace − 2 s per 500 m · 250s at sprint pace","Sharpen up. Short and fast, then done.","pace"],
+ ["Retest","2,000 m row for time","Beat your week 1 time. Then 15 min easy bike.","time"]];const UPPER=[
  ["Strict handstand push-ups 5 × 5 (deficit if easy) · ring dips 3 × 8","Strict handstand push-ups 3 × 5 · ring dips 2 × 8"],
  ["Handstand walk practice 10 min (kick up, hold, take 5–10 steps) · wall-facing handstand holds 3 × 30 s · DB strict press 3 × 10","Handstand walk practice 8 min · wall-facing handstand holds 2 × 20 s · DB strict press 2 × 10"],
  ["Strict handstand push-ups 5 sets, 2 short of failure · weighted dips 4 × 5","Strict handstand push-ups 2 × 5, easy · ring dips 2 × 8"]];
@@ -281,7 +284,7 @@ const GYM=[
  [["Toes-to-bar","EMOM 12. Odd: 12 toes-to-bar · Even: 3 bar muscle-ups","Keeps the muscle-ups ticking over.",""]],
  [["Toes-to-bar","Every 90 seconds × 8: 15 toes-to-bar","Break once at most.",""]],
  [["Test","Max unbroken toes-to-bar","One attempt. Then EMOM 6: 3 bar muscle-ups.","reps"]],
- [["Ring muscle-up drills","False-grip ring rows 3 × 8 · low-ring transitions 4 × 5 · ring dips 4 × 6, then every 2 minutes × 5: 5 bar muscle-ups","Learn the false grip and the fast turnover.",""]],
+ [["Ring muscle-up drills","False-grip ring rows 2 × 8 · low-ring transitions 3 × 5, then every 2 minutes × 4: 5 bar muscle-ups","Learn the false grip and the fast turnover.",""]],
  [["Ring muscle-ups","EMOM 8: 1 ring muscle-up (or 2 banded transitions), then 4 × 4 bar muscle-ups","Big kip, pull the rings to your ribs.",""]],
  [["Ring muscle-ups","EMOM 10: 1 ring muscle-up + 2 bar muscle-ups","Stay in control at the top.",""]],
  [["Test","Max unbroken bar muscle-ups","One attempt. Compare with week 4.","reps"],["Test","Max unbroken toes-to-bar","One attempt. Compare with week 8.","reps"],["Ring muscle-ups","Max ring muscle-ups in 5 minutes","See how far you've come.","reps"]]];
@@ -291,6 +294,7 @@ const WU={
  wed:"3 min easy bike, then 2 rounds: 10 push-ups, 10 scap pull-ups, 10 banded pull-aparts, 10 lunges. Build up on the press.",
  fri:"5 min easy row or bike, then 2 rounds: 10 kip swings, 5 hollow-to-arch rocks, 10 PVC pass-throughs, 5 empty-bar snatch or clean drills."};
 const CD="5 min easy walk or bike, then stretch hips, hamstrings and lats.";
+const CD_MON="10 min easy bike to flush the legs, then stretch quads, hips and hamstrings.";
 
 const blockOf=w=>Math.ceil(w/4), wib=w=>(w-1)%4;
 function strPiece(k,lift,title,sch,note){return {k,t:"str",lift,title,sch,note,test:!sch}}
@@ -302,20 +306,21 @@ function session(w,d){
   const o=OLY[w-1];P.push(strPiece("oly",o[0],o[1],o[2],o[3]));
   const sq=b===2?"fs":"bs",sch=b<3?WAVE[i]:SQ_PEAK[i];
   P.push(strPiece("sq",sq,LIFTS[sq]+(sch?"":": test"),sch,b===3?"Heaviest squats of the programme. 3 minutes' rest.":"2–3 minutes' rest between sets."));
-  if(i<3)P.push(txt("acc","Accessory","","Posterior chain",[ACC[b-1]]));
-  const m=MON[w-1];P.push(txt("met","Metcon",m[0],"",[m[1]],m[2],w===12?"":"score"));
+
+  const m=MON[w-1];P.push(txt("met","Metcon",m[0],"",[m[1]],m[2]+(w<12?" Legs worked, not wrecked: tomorrow is a double day.":""),w===12?"":"score"));
  }
  if(d==="wed"){
   P.push(txt("wu","Warm-up","","Warm-up",[WU.wed]));
   const pr=["bp","sp","pp"][b-1],sch=b<3?WAVE[i]:PP_PEAK[i];
   P.push(strPiece("pr",pr,LIFTS[pr]+(sch?"":": test"),sch,"2 minutes' rest between sets."));
   const m=WED[w-1];P.push(txt("met","Metcon",m[0],"",[m[1]],m[2],m[3]));
+  if(WED_PLUS[w]!=null){const x=PLUS[WED_PLUS[w]];P.push(txt("plus","Accessory",x[0],"",[x[1]],x[2],""))}
  }
  if(d==="tue"){
   P.push(txt("wu","Warm-up","","Warm-up",[WU.tue]));
-  if(PULL[w-1])P.push(txt("pull","Pull strength","","",[PULL[w-1]],"Full rest between sets: this is strength, not fitness.","kg"));
+  if(PULL[w-1])P.push(txt("pull","Pull strength","","",[PULL[w-1]],"Superset with the upper-body work: pull, then push, 90 seconds' rest.","kg"));
   P.push(txt("upper","Upper strength","","",[UPPER[b-1][i===3?1:0]],"",""));
-  const t=TUE[w-1];P.push(txt("met","Metcon",t[0],"",[t[1]],t[2],t[3]));
+  const t=TUE[w-1];P.push(txt("met","Rowing",t[0],"",[t[1]],t[2],t[3]));
  }
  if(d==="thu"){
   P.push(txt("act","Activation","Before rugby","",[ACT[b-1]],"About 12–15 minutes in the changing room or on the pitch. Wakes things up without tiring you.",""));
@@ -329,9 +334,28 @@ function session(w,d){
   GYM[w-1].forEach((g,j)=>P.push(txt("gym"+(j||""),"Gymnastics",g[0],"",[g[1]],g[2],g[3])));
   const a=FRI_AER[w-1];P.push(txt("aer","Aerobic",a[0],"",[a[1]],AER_NOTE,"rounds"));
  }
- P.push(txt("cd","Cool-down","","Cool-down",[CD]));
+ P.push(txt("cd","Cool-down","","Cool-down",[d==="mon"?CD_MON:CD]));
  return P;
 }
+const PLUS=[
+ ["3 rounds, not for time","30 m front-rack kettlebell carry 2 × 24 kg · 12 AbMat or GHD sit-ups · 20 s L-sit hold","Steady and controlled."],
+ ["10 min skill","Handstand walk or kick-up practice, then 3 × 5 strict toes-to-bar","Quality reps only."],
+ ["3 rounds, not for time","10 DB rows each arm · 12 banded triceps pushdowns · 30 s side plank each side","Shoulders and trunk, not a workout."]];
+const WED_PLUS={1:0,3:1,5:2,7:0,8:1,9:2,11:0,12:1};
+const MON_MIN=[12,12,12,10,12,12,12,10,12,12,12,5];
+const TUE_MIN=[17,23,21,20,21,20,20,20,22,15,16,22];
+const WED_MIN=[7,20,7,20,10,25,7,14,14,25,10,7];
+const GYM_MIN=[10,12,10,10,10,12,12,10,16,14,10,15];
+const FRI_AER_MIN=[18,18,18,20,18,19,18,20,15,15,18,8];
+function pieceMin(w,d,p){const i=wib(w);
+ if(p.k==="wu")return 8;if(p.k==="cd")return 5;
+ if(p.t==="str"){if(p.test)return 18;return p.sch.reduce((a,r)=>a+r[0],0)*(p.k==="sq"||p.k==="pr"?2.5:2)}
+ if(p.k==="tech")return 10;if(p.k==="act")return 15;
+ if(p.k==="pull")return i===3?4:6;if(p.k==="upper")return w===12?6:(i===3?4:6);
+ if(p.k==="plus")return w===12?8:10;
+ if(p.k==="met")return ({mon:MON_MIN,tue:TUE_MIN,wed:WED_MIN})[d][w-1];
+ if(p.k==="gym")return GYM_MIN[w-1];if(p.k==="aer")return FRI_AER_MIN[w-1];return 0}
+const sessMin=(w,d)=>session(w,d).reduce((a,p)=>a+pieceMin(w,d,p),0);
 const TRAIN={0:"mon",1:"tue",2:"wed",3:"thu",4:"fri"};
 const RUGBY={5:["Match day","Eat well the night before. Good luck."],6:["Rest day","No training. A walk and a stretch if you're stiff from the match, and eat well."]};
 const DAYNOTE={tue:"Morning session · rugby training tonight",thu:"Rugby training tonight · no extra session"};
@@ -359,18 +383,24 @@ function renderStrip(){
 }
 function schLines(p){
  const rows=p.test?TEST:p.sch;
- return `<ul class="sch">${rows.map(([s,r,pc])=>{const kg=kgOf(p.lift,pc);return `<li><span>${s} × ${r} @ ${pc}%</span>${kg?`<span class="kg">${kg} kg</span>`:""}</li>`}).join("")}</ul>`+(p.test?`<p class="note">${TESTNOTE}</p>`:"");
-}
-function pieceHTML(w,d,p){
+ return rows.map(([s,r,pc])=>{const kg=kgOf(p.lift,pc);return `<div class="ln">${s} × ${r} @ ${pc}%${kg?` <span class="kg">${kg} kg</span>`:""}</div>`}).join("")+(p.test?`<div class="ln mu">${TESTNOTE}</div>`:"");
+}function paceTxt(s){const t=secs(S.log["1-tue-met"]);if(!(t>240&&t<900))return s;const sp=t/4,f=x=>Math.floor(x/60)+":"+(x%60).toFixed(1).padStart(4,"0");
+ return s.replace(/2k pace(?: ([+−]) (\d+) s per 500 m)?/g,(m,sg,n)=>m+" ("+f(sp+(sg?(sg==="+"?1:-1)*+n:0))+" /500 m)")}
+function splitLines(l){const seg=l.split(" · "),out=[];const m=seg.length>1&&seg[0].match(/^([^:]{6,60}):\s(.+)$/);
+ if(m&&!/^(Odd|Even)\b/.test(m[1])){out.push(["intro",m[1]+":"]);seg[0]=m[2]}
+ seg.forEach(s=>out.push(["ln",s]));return out}
+function pieceHTML(w,d,p,L){
  const id="l-"+lkey(w,d,p.k),val=esc(S.log[lkey(w,d,p.k)]||"");
  if(p.t==="str"){const m=maxOf(p.lift);
-  return `<div class="piece"><div><div class="kind">${p.k==="sq"?"Squat":p.k==="pr"?"Press":"Olympic lift"}${m&&m.est?` <span class="note">· kilos estimated</span>`:""}</div><div class="ptitle">${esc(p.title)}</div>${schLines(p)}${p.note?`<p class="note">${esc(p.note)}</p>`:""}</div>
+  return `<div class="piece"><div><div class="ph">${L}. ${esc(p.title)}<span class="tag">${p.k==="sq"?"Squat":p.k==="pr"?"Press":"Olympic lift"}</span></div>${schLines(p)}${m&&m.est?`<div class="ln pur">*Kilos estimated from your ${LIFTS[EST[p.lift][0]].toLowerCase()}</div>`:""}${p.note?`<div class="ln mu">${esc(p.note)}</div>`:""}</div>
   <div class="log"><label for="${id}"><small>${p.test?"New best (kg)":"Top set (kg)"}</small></label><input id="${id}" data-log="${lkey(w,d,p.k)}" inputmode="decimal" value="${val}" placeholder="kg"></div></div>`}
+ const plain=p.kind==="Warm-up"||p.kind==="Cool-down";
+ if(plain)return `<div class="piece plain"><div><div class="ph">${esc(p.kind)}</div><div class="mu">${esc(p.lines.join(" "))}</div></div><div></div></div>`;
  const sc={time:"Time (m:ss)",rounds:"Rounds + reps",reps:"Reps",kg:"Heaviest (kg)",pace:"Average /500 m",cals:"Total cals",score:"Score"}[p.score];
- return `<div class="piece"><div><div class="kind">${esc(p.kind)}${p.fmt?`<span class="fmt">${esc(p.fmt)}</span>`:""}</div>${p.title&&p.kind!==p.title?`<div class="ptitle">${esc(p.title)}</div>`:""}${p.lines.map(l=>`<div${p.kind==="Warm-up"||p.kind==="Cool-down"?` class="note"`:` class="ptitle"`}>${esc(l)}</div>`).join("")}${p.note?`<p class="note">${esc(p.note)}</p>`:""}</div>
+ const head=p.fmt||p.title||p.kind;
+ return `<div class="piece"><div><div class="ph">${L}. ${esc(head)}${head!==p.kind?`<span class="tag">${esc(p.kind)}</span>`:""}</div>${p.lines.flatMap(l=>splitLines(paceTxt(l))).map(([c,t])=>`<div class="${c}">${esc(t)}</div>`).join("")}${p.note?`<div class="ln pur">${esc(p.note)}</div>`:""}</div>
  ${sc?`<div class="log"><label for="${id}"><small>${sc}</small></label><input id="${id}" data-log="${lkey(w,d,p.k)}" value="${val}"></div>`:"<div></div>"}</div>`;
-}
-function renderWeek(){
+}function renderWeek(){
  const w=S.week,b=blockOf(w),{days:td}=todayWeek();
  $("wtitle").textContent=`Week ${w} · ${weekLabel(w)}`;
  $("wsub").innerHTML=`<span class="pill" style="background:${BLOCKS[b-1].c}">${BLOCKS[b-1].n}</span> ${fmtD(dateOf(w,0))} – ${fmtD(dateOf(w,6))}`;
@@ -379,7 +409,7 @@ function renderWeek(){
  $("days").innerHTML=DAYS.map((dn,di)=>{const dt=dateOf(w,di),isToday=td===(w-1)*7+di;
   if(RUGBY[di])return `<div class="day rugby${isToday?" today":""}"><b>${dn} ${fmtD(dt)}</b><span>${RUGBY[di][0]}</span><small>${RUGBY[di][1]}</small></div>`;
   const d=TRAIN[di],dk=w+"-"+d,done=!!S.done[dk];
-  return `<article class="day${isToday?" today":""}${done?" done":""}"><div class="dayhead"><div><h3>${dn} ${fmtD(dt)}</h3>${DAYNOTE[d]?`<small>${DAYNOTE[d]}</small>`:""}</div><label><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>${session(w,d).map(p=>pieceHTML(w,d,p)).join("")}</article>`}).join("");
+  return `<article class="day${isToday?" today":""}${done?" done":""}"><div class="dayhead"><div><h3>${dn} ${fmtD(dt)}</h3><small>${d==="thu"?"About 15 min":"About "+Math.round(sessMin(w,d)/5)*5+" min"}${DAYNOTE[d]?" · "+DAYNOTE[d]:""}</small></div><label><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>${(()=>{let n=0;return session(w,d).map(p=>pieceHTML(w,d,p,p.k==="wu"||p.k==="cd"?"":"ABCDEFG"[n++])).join("")})()}</article>`}).join("");
 }
 function renderSetup(){
  $("maxes").innerHTML=Object.entries(LIFTS).map(([k,n])=>{const e=EST[k];return `<label for="m-${k}">${n}<input id="m-${k}" data-max="${k}" inputmode="decimal" value="${esc(S.max[k]||"")}" placeholder="kg">${e?`<small>Blank = about ${Math.round(e[1]*100)}% of your ${LIFTS[e[0]].toLowerCase()}</small>`:""}</label>`}).join("");
