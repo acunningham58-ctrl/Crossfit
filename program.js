@@ -37,7 +37,7 @@ const FRI_TECH=[
  "Snatch technique, light: snatch balance 4 × 3 and overhead squat 3 × 5, both easy weights. 10 minutes."];
 
 const PULL=[
- "Weighted strict pull-up 5 × 3, start around 5 kg (RPE 7)","Weighted strict pull-up 5 × 3, add 2.5–5 kg (RPE 8)","Weighted strict pull-up 5 × 2, heaviest clean reps (RPE 8–9)","Strict pull-ups 3 × 5, bodyweight",
+ "Strict pull-ups 6 × 3, 2 s pause with chin over the bar, 60–90 s rest (band if the last reps slow down)","Strict pull-ups 5 × 4, 3 s lowering on every rep (band if needed)","Weighted strict pull-up 5 × 3, start around 2.5–5 kg (RPE 7)","Strict pull-ups 3 × 5, bodyweight",
  "Strict chest-to-bar pull-ups 5 × 3","Strict chest-to-bar pull-ups 5 × 4","Weighted strict pull-up 4 × 3 (RPE 8)","Strict pull-ups 3 × 5, bodyweight",
  "Weighted strict pull-up 4 × 2, heavy","Weighted strict pull-up 5 × 1, heavy","Weighted strict pull-up 3 × 1, near your best",null];
 const MON=[
@@ -166,8 +166,11 @@ function session(w,d){
 const PLUS=[
  ["3 rounds, not for time","30 m front-rack kettlebell carry 2 × 24 kg · 12 AbMat or GHD sit-ups · 20 s L-sit hold","Steady and controlled."],
  ["10 min skill","Handstand walk or kick-up practice, then 3 × 5 strict toes-to-bar","Quality reps only."],
- ["3 rounds, not for time","10 DB rows each arm · 12 banded triceps pushdowns · 30 s side plank each side","Shoulders and trunk, not a workout."]];
-const WED_PLUS={1:0,3:1,5:2,7:0,8:1,9:2,11:0,12:1};
+ ["3 rounds, not for time","10 DB rows each arm · 12 banded triceps pushdowns · 30 s side plank each side","Shoulders and trunk, not a workout."],
+ ["Superset, 4 rounds","8 Pendlay rows (bar back to the floor every rep) · 10 hanging leg raises","From your gym book. Strict, no swinging."],
+ ["Superset, 4 rounds","8 incline DB rows 25 kg, 2 s hold at the top · max bar dips, stop 2 short of failure","From your gym book. Go above 25 kg if all 8 reps are clean."],
+ ["For time, then core","40 push presses at 45 kg (half your bodyweight), then 3 rounds: 20 s straight-arm hold or ski · 10 leg raises · 1 min high plank","From your gym book: you did 40 at 40 kg in 2:48. Beat it with more weight."]];
+const WED_PLUS={1:0,3:3,5:2,7:5,8:1,9:4,11:3,12:1};
 const MON_MIN=[12,12,12,10,12,12,12,10,12,12,12,5];
 const TUE_MIN=[17,20,21,20,21,20,20,20,22,20,16,22];
 const WED_MIN=[7,20,7,20,10,25,7,14,14,25,10,7];
