@@ -127,7 +127,7 @@ footer{color:var(--mute);font-size:14px}
 <svg id="chart" role="img" aria-label="Planned and logged weights by week"></svg>
 </div>
 <h3>Tests and retests</h3>
-<table class="stack"><thead><tr><th>Test</th><th>Start</th><th>Week 12</th><th>Change</th></tr></thead><tbody id="tests"></tbody></table>
+<table class="stack"><thead><tr><th>Test</th><th>Start</th><th>End</th><th>Change</th></tr></thead><tbody id="tests"></tbody></table>
 </div>
 </section>
 
@@ -163,7 +163,7 @@ footer{color:var(--mute);font-size:14px}
 <li>Your log is saved in this browser on this device.</li>
 </ul></div>
 <div><h3>Where it comes from</h3>
-<p>Follows CrossFit's class shape (warm-up, strength or skill, workout, cool-down) and its idea of constantly varied functional movement, scaled to the person. The strength work is percentage-based in 4-week waves, the way strength-biased competitor programmes run it. The named benchmarks (Fran, Grace, Isabel and others) are standard CrossFit workouts, and Pennywise in week 6 is a Win Fitness class workout. Everything else is written for this plan.</p>
+<p>Follows CrossFit's class shape (warm-up, strength or skill, workout, cool-down) and its idea of constantly varied functional movement, scaled to the person. The strength work is percentage-based in 4-week waves, the way strength-biased competitor programmes run it. The named benchmarks (Fran, Grace, Isabel and others) are standard CrossFit workouts, and Pennywise in week 6 is a Win Fitness class workout. Some ideas come from what Mat Fraser and Jayson Hopper have shared publicly: repeat the same test and watch the numbers rise (the 9 × 1:40 row), EMOMs that pack in more work as the weeks go on, and every session having a clear purpose, with intensity over junk volume. Everything else is written for this plan.</p>
 <p class="note">Not medical advice. Stop and get checked if something hurts rather than aches.</p></div>
 </div>
 </section>
@@ -216,15 +216,15 @@ const PULL=[
  "Strict chest-to-bar pull-ups 5 × 3","Strict chest-to-bar pull-ups 5 × 4","Weighted strict pull-up 4 × 3 (RPE 8)","Strict pull-ups 3 × 5, bodyweight",
  "Weighted strict pull-up 4 × 2, heavy","Weighted strict pull-up 5 × 1, heavy","Weighted strict pull-up 3 × 1, near your best",null];
 const MON=[
- ["EMOM 12","Rotate each minute: 12 cal row · 10 wall balls 9 kg · 8 burpees over the bar","Hard but steady. Every round should look the same."],
+ ["EMOM 12","Engine EMOM, rotate each minute: 12 cal row · 10 toes-to-bar · 12 cal bike · 4 sandbag (or D-ball) over shoulder 70 kg","Part 1 of 3. Same EMOM in weeks 5 and 9 with more reps. Finish each minute with 15+ seconds spare."],
  ["E2MOM × 6","6 power cleans 60 kg + 6 bar-facing burpees","Finish each set in about 60 seconds."],
  ["EMOM 12","Odd: 14 cal bike · Even: 15 kettlebell swings 24 kg","Unbroken swings. Leave 15–20 seconds' rest each minute."],
  ["EMOM 10","Odd: 10 cal row, easy · Even: 10 air squats + 5 push-ups","Lighter week. Breathe through your nose."],
- ["EMOM 12","Rotate: 15 cal row · 12 alternating DB snatches 22.5 kg · 15 wall balls 9 kg","Keep 10 seconds' rest at least."],
+ ["EMOM 12","Engine EMOM, rotate each minute: 14 cal row · 12 toes-to-bar · 14 cal bike · 5 sandbag (or D-ball) over shoulder 70 kg","Part 2 of 3. More work in the same minute. Still 10+ seconds spare."],
  ["3 × 3 min on, 1 min off","3 power snatches 50 kg · 6 box jump-overs 60 cm, step down · max cal bike for the rest of the 3 minutes","Score: total calories."],
  ["EMOM 12","Odd: 5 hang power snatches 50 kg + 5 lateral burpees · Even: 14 cal row","Snatches unbroken and crisp."],
  ["EMOM 10","Odd: 12 cal bike, easy · Even: 8 toes-to-bar, smooth","Lighter week. Practise efficient kipping."],
- ["E2MOM × 6","12 cal row + 3 power clean & jerks 70 kg","The lifts should feel light and fast after the row."],
+ ["EMOM 12","Engine EMOM, rotate each minute: 15 cal row · 15 toes-to-bar · 15 cal bike · 6 sandbag (or D-ball) over shoulder 70 kg","Part 3 of 3. Compare with weeks 1 and 5: same minutes, much more work."],
  ["EMOM 12","Rotate: 12 cal bike · 10 DB box step-overs 22.5 kg · 8 burpees","Steady. Same pace from start to finish."],
  ["4 × 2 min on, 1 min off","8 thrusters 43 kg, then max double-unders for the rest of the 2 minutes","Score: total double-unders."],
  ["Flush","5 minutes easy bike and some hip mobility","Test day. Nothing hard after the lifts."]];
@@ -256,15 +256,15 @@ const FRI_AER=[
  ["8 min easy","Bike or row, nice and light"]];
 const TUE=[
  ["Test","2,000 m row for time","Baseline. You'll retest it in week 12. Rugby tonight, so 10 min easy bike after.","time"],
- ["6 × 500 m, 2 min rest","Row at your 2k pace + 4 s per 500 m","Even splits, rate 26–30.","pace"],
+ ["9 × 1:40 on, 0:20 off","Row 5 rounds, rest 2 min, then 4 more rounds","Repeat test in weeks 2, 6 and 10: same workout, watch the metres go up. Aim for the same distance every round.","metres"],
  ["4 × 750 m, 2:30 rest","Row at your 2k pace + 3 s per 500 m","Hold the split. The last one is the test.","pace"],
  ["20 min steady row","Conversation pace, rate 20–22","Lighter week.",""],
  ["8 × 300 m, 1:30 rest","Row at your 2k pace − 2 s per 500 m","Fast and sharp: strong legs, quick hands away.","pace"],
- ["5 × 600 m, 2 min rest","Row at your 2k pace","Race pace. Smooth, not panicky.","pace"],
+ ["9 × 1:40 on, 0:20 off","Row 5 rounds, rest 2 min, then 4 more rounds","Repeat test 2 of 3. Beat your week 2 average.","metres"],
  ["3 × 1,000 m, 3 min rest","Row at your 2k pace + 2 s per 500 m","Long and steady, close to race pace.","pace"],
  ["20 min steady row","Conversation pace, rate 20–22","Lighter week.",""],
  ["4 × 500 m, 2 min rest, then 4 × 250 m, 1 min rest","500s at your 2k pace − 2 s per 500 m (goal pace) · 250s faster","Goal pace is what you'll race in week 12.","pace"],
- ["2 × 1,000 m, 4 min rest","Row at your 2k pace − 2 s per 500 m (goal pace)","Half a race each. Even splits.","pace"],
+ ["9 × 1:40 on, 0:20 off","Row 5 rounds, rest 2 min, then 4 more rounds","Repeat test 3 of 3. Your best average yet, two weeks before the 2k.","metres"],
  ["1,000 m, 3 min rest, then 4 × 250 m, 1:30 rest","1,000 m at your 2k pace − 2 s per 500 m · 250s at sprint pace","Sharpen up. Short and fast, then done.","pace"],
  ["Retest","2,000 m row for time","Beat your week 1 time. Then 15 min easy bike.","time"]];const UPPER=[
  ["Strict handstand push-ups 5 × 5 (deficit if easy) · ring dips 3 × 8","Strict handstand push-ups 3 × 5 · ring dips 2 × 8"],
@@ -343,7 +343,7 @@ const PLUS=[
  ["3 rounds, not for time","10 DB rows each arm · 12 banded triceps pushdowns · 30 s side plank each side","Shoulders and trunk, not a workout."]];
 const WED_PLUS={1:0,3:1,5:2,7:0,8:1,9:2,11:0,12:1};
 const MON_MIN=[12,12,12,10,12,12,12,10,12,12,12,5];
-const TUE_MIN=[17,23,21,20,21,20,20,20,22,15,16,22];
+const TUE_MIN=[17,20,21,20,21,20,20,20,22,20,16,22];
 const WED_MIN=[7,20,7,20,10,25,7,14,14,25,10,7];
 const GYM_MIN=[10,12,10,10,10,12,12,10,16,14,10,15];
 const FRI_AER_MIN=[18,18,18,20,18,19,18,20,15,15,18,8];
@@ -358,6 +358,7 @@ function pieceMin(w,d,p){const i=wib(w);
 const sessMin=(w,d)=>session(w,d).reduce((a,p)=>a+pieceMin(w,d,p),0);
 const TRAIN={0:"mon",1:"tue",2:"wed",3:"thu",4:"fri"};
 const RUGBY={5:["Match day","Eat well the night before. Good luck."],6:["Rest day","No training. A walk and a stretch if you're stiff from the match, and eat well."]};
+const PURPOSE={mon:"Purpose: stronger legs and a leg-heavy engine",tue:"Purpose: pulling strength and your 2k engine",wed:"Purpose: pressing strength and one big test of fitness",thu:"Purpose: switch on before rugby",fri:"Purpose: skill and aerobic base, fresh for the match"};
 const DAYNOTE={tue:"Morning session · rugby training tonight",thu:"Rugby training tonight · no extra session"};
 function weekLabel(w){const b=blockOf(w),i=wib(w);if(w===12)return "Test week";if(i===3)return "Lighter week + check-in";return ["Base","Build","Heavy"][i]+" week"}
 function squatPct(w){const b=blockOf(w),i=wib(w),s=b<3?WAVE[i]:SQ_PEAK[i];return s?Math.max(...s.map(x=>x[2])):100}
@@ -396,7 +397,7 @@ function pieceHTML(w,d,p,L){
   <div class="log"><label for="${id}"><small>${p.test?"New best (kg)":"Top set (kg)"}</small></label><input id="${id}" data-log="${lkey(w,d,p.k)}" inputmode="decimal" value="${val}" placeholder="kg"></div></div>`}
  const plain=p.kind==="Warm-up"||p.kind==="Cool-down";
  if(plain)return `<div class="piece plain"><div><div class="ph">${esc(p.kind)}</div><div class="mu">${esc(p.lines.join(" "))}</div></div><div></div></div>`;
- const sc={time:"Time (m:ss)",rounds:"Rounds + reps",reps:"Reps",kg:"Heaviest (kg)",pace:"Average /500 m",cals:"Total cals",score:"Score"}[p.score];
+ const sc={time:"Time (m:ss)",rounds:"Rounds + reps",reps:"Reps",kg:"Heaviest (kg)",pace:"Average /500 m",cals:"Total cals",metres:"Average metres",score:"Score"}[p.score];
  const head=p.fmt||p.title||p.kind;
  return `<div class="piece"><div><div class="ph">${L}. ${esc(head)}${head!==p.kind?`<span class="tag">${esc(p.kind)}</span>`:""}</div>${p.lines.flatMap(l=>splitLines(paceTxt(l))).map(([c,t])=>`<div class="${c}">${esc(t)}</div>`).join("")}${p.note?`<div class="ln pur">${esc(p.note)}</div>`:""}</div>
  ${sc?`<div class="log"><label for="${id}"><small>${sc}</small></label><input id="${id}" data-log="${lkey(w,d,p.k)}" value="${val}"></div>`:"<div></div>"}</div>`;
@@ -409,7 +410,7 @@ function pieceHTML(w,d,p,L){
  $("days").innerHTML=DAYS.map((dn,di)=>{const dt=dateOf(w,di),isToday=td===(w-1)*7+di;
   if(RUGBY[di])return `<div class="day rugby${isToday?" today":""}"><b>${dn} ${fmtD(dt)}</b><span>${RUGBY[di][0]}</span><small>${RUGBY[di][1]}</small></div>`;
   const d=TRAIN[di],dk=w+"-"+d,done=!!S.done[dk];
-  return `<article class="day${isToday?" today":""}${done?" done":""}"><div class="dayhead"><div><h3>${dn} ${fmtD(dt)}</h3><small>${d==="thu"?"About 15 min":"About "+Math.round(sessMin(w,d)/5)*5+" min"}${DAYNOTE[d]?" · "+DAYNOTE[d]:""}</small></div><label><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>${(()=>{let n=0;return session(w,d).map(p=>pieceHTML(w,d,p,p.k==="wu"||p.k==="cd"?"":"ABCDEFG"[n++])).join("")})()}</article>`}).join("");
+  return `<article class="day${isToday?" today":""}${done?" done":""}"><div class="dayhead"><div><h3>${dn} ${fmtD(dt)}</h3><small>${d==="thu"?"About 15 min":"About "+Math.round(sessMin(w,d)/5)*5+" min"}${DAYNOTE[d]?" · "+DAYNOTE[d]:""}</small><div class="pur">${PURPOSE[d]}</div></div><label><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>${(()=>{let n=0;return session(w,d).map(p=>pieceHTML(w,d,p,p.k==="wu"||p.k==="cd"?"":"ABCDEFG"[n++])).join("")})()}</article>`}).join("");
 }
 function renderSetup(){
  $("maxes").innerHTML=Object.entries(LIFTS).map(([k,n])=>{const e=EST[k];return `<label for="m-${k}">${n}<input id="m-${k}" data-max="${k}" inputmode="decimal" value="${esc(S.max[k]||"")}" placeholder="kg">${e?`<small>Blank = about ${Math.round(e[1]*100)}% of your ${LIFTS[e[0]].toLowerCase()}</small>`:""}</label>`}).join("");
@@ -438,7 +439,7 @@ function renderProgress(){
  const L=(w,d,k)=>S.log[lkey(w,d,k)]||"";
  const T=[
   ["Back squat 1RM",S.max.bs,L(12,"mon","sq"),"kg"],["Clean & jerk 1RM",S.max.cj,L(12,"mon","oly"),"kg"],["Snatch 1RM",S.max.sn,L(12,"fri","oly2"),"kg"],["Push press 1RM",S.max.pp,L(12,"wed","pr"),"kg"],
-  ["Fran",L(1,"wed","met"),L(12,"wed","met"),"time"],["2,000 m row",L(1,"tue","met"),L(12,"tue","met"),"time"],
+  ["Fran",L(1,"wed","met"),L(12,"wed","met"),"time"],["Row 9 × 1:40 (average m)",L(2,"tue","met"),L(10,"tue","met"),"m"],["2,000 m row",L(1,"tue","met"),L(12,"tue","met"),"time"],
   ["Max unbroken bar muscle-ups",L(4,"fri","gym"),L(12,"fri","gym"),"reps"],["Max unbroken toes-to-bar",L(8,"fri","gym"),L(12,"fri","gym1"),"reps"]];
  const fmtS=v=>{v=Math.abs(v);return Math.floor(v/60)+":"+String(Math.round(v%60)).padStart(2,"0")};
  $("tests").innerHTML=T.map(([n,a,b,u])=>{let ch="";const A=u==="time"?secs(a):parseFloat(a),B=u==="time"?secs(b):parseFloat(b);
