@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Health hub</title>
-<meta name="claude:search" content="A wall-calendar style health hub that puts a 12-week training programme, rugby days and a weekly meal plan on one calendar. Switch between week and month, tap a day to see its workout and meals, tick sessions done and jump into the training or meal planning app on that day. Soft colour-coded event cards like a family wall calendar.">
+<meta name="claude:search" content="A wall-calendar style health hub that puts a 12-week training programme, rugby days and a weekly meal plan on one calendar. Switch between week and month, tap a day to see its workout and meals, tick sessions done and jump into the training or meal planning app on that day. Soft colour-coded event cards like a family wall calendar, with a to-do list, your own events, a budget link and calendar file import and export.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#15171a);--panel:light-dark(#ffffff,#1e2125);--ink:light-dark(#22262b,#eceef1);--mute:light-dark(#6b7078,#a3a9b2);--line:light-dark(#e6e2db,#2c3036);
---tr:#e8452c;--trbg:light-dark(#fde3da,#3a2420);--ru:#2f6fd6;--rubg:light-dark(#dde8fb,#1d2a40);--mt:#c0392b;--mtbg:light-dark(#f9d9d6,#3b2120);--fd:#3a9b5c;--fdbg:light-dark(#dcf0e2,#1b3324);--rs:#8a63c9;--rsbg:light-dark(#ebe3f7,#2a2238)}
+--tr:#e8452c;--trbg:light-dark(#fde3da,#3a2420);--ru:#2f6fd6;--rubg:light-dark(#dde8fb,#1d2a40);--mt:#c0392b;--mtbg:light-dark(#f9d9d6,#3b2120);--fd:#3a9b5c;--fdbg:light-dark(#dcf0e2,#1b3324);--rs:#8a63c9;--rsbg:light-dark(#ebe3f7,#2a2238);--pe:#0f8584;--pbg:light-dark(#d6efee,#16302f);--de:#a86a12;--dbg:light-dark(#fbefd0,#3a3018)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:6px 14px}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--tr);outline-offset:2px}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;width:100%}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.filebtn:focus-within{outline:3px solid var(--tr);outline-offset:2px}
 a{color:inherit}
 .app{display:grid;grid-template-columns:76px minmax(0,1fr);min-height:100%}
 nav.rail{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px}
@@ -40,8 +41,9 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:800;margin:0;line-height:1.05}
 .stat small{color:var(--mute);font-size:13px}
 .range{font-weight:800;font-size:20px;margin:0 0 10px}
 /* week board */
-.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:1000px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 @media(max-width:560px){.board{grid-template-columns:1fr}.app{grid-template-columns:1fr}nav.rail{flex-direction:row;justify-content:space-around;position:sticky;bottom:0;order:2;border-right:0;border-top:1px solid var(--line);padding:4px}.logo{display:none}}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:230px;text-align:left}
 .tile.today{border:2px solid var(--tr)}
@@ -50,7 +52,7 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:800;margin:0;line-height:1.05}
 .thead button{min-height:36px;padding:2px 10px;font-size:14px;font-weight:700;border-color:transparent;background:var(--bg)}
 .cnt{font-size:13px;color:var(--mute);margin-top:-6px}
 .ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;border-radius:12px;padding:8px 10px;border:0;text-align:left;width:100%;min-height:44px}
-.ev b{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev b{font-weight:800;font-size:15px;overflow-wrap:anywhere}
 .ev small{grid-column:1;color:var(--mute);font-size:13px}
 .ev .dot{grid-row:1/3;grid-column:2;width:24px;height:24px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
 .ev.done b{text-decoration:line-through;opacity:.7}
@@ -59,6 +61,28 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:800;margin:0;line-height:1.05}
 .M{background:var(--mtbg)}.M .dot{background:var(--mt)}
 .F{background:var(--fdbg)}.F .dot,.who .F{background:var(--fd)}
 .Z{background:var(--rsbg)}.Z .dot{background:var(--rs)}
+.P{background:var(--pbg)}.P .dot,.who .P{background:var(--pe)}
+.D{background:var(--dbg)}.D .dot{background:var(--de)}
+/* side panel */
+.side .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.side h2{font-size:20px;font-weight:800;margin:0 0 8px}
+form.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+form.add .wide{grid-column:1/-1}
+.todo{list-style:none;margin:10px 0 0;padding:0}
+.todo li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
+.todo label{flex:1;display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.todo input{width:22px;height:22px;min-height:0;accent-color:var(--fd);flex:none}
+.todo small{color:var(--mute);margin-left:auto;white-space:nowrap}
+.todo .is-done span{text-decoration:line-through;color:var(--mute)}
+.x{min-height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--mute);font-size:22px}
+.stack{display:grid;gap:8px;margin:8px 0}
+.filebtn{text-decoration:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;min-height:44px;cursor:pointer;font-weight:700;padding:6px 14px;text-align:center}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.side details{font-size:14px;color:var(--mute)}.side summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
+.side ol{padding-left:18px;margin:6px 0}
+.evf label{display:flex;flex-direction:column;gap:4px;font-weight:700;margin-bottom:12px}
+.my{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:4px 0}.my span{flex:1}
+.addbtn{font-weight:800}
 .next h2{color:var(--mute)}
 .next li{margin:4px 0}
 /* month */
@@ -99,6 +123,7 @@ label.done input{width:22px;height:22px;accent-color:var(--fd)}
  <a href="hub.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
  <a href="index.html" id="toTrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/></svg>Training</a>
  <a href="https://acunningham58-ctrl.github.io/fuel---recipes/" id="toFuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>Meals</a>
+ <a href="#" id="toBudget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20M16 15h2"/></svg>Budget</a>
  <a href="index.html" id="toProg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Progress</a>
 </nav>
 <main>
@@ -109,15 +134,38 @@ label.done input{width:22px;height:22px;accent-color:var(--fd)}
    <button class="T" data-f="T" aria-pressed="true" title="Training">T</button>
    <button class="R" data-f="R" aria-pressed="true" title="Rugby">R</button>
    <button class="F" data-f="F" aria-pressed="true" title="Food">F</button>
+   <button class="P" data-f="P" aria-pressed="true" title="My events and to-dos">E</button>
   </div>
   <div class="seg"><button data-view="week" aria-pressed="true">Week</button><button data-view="month" aria-pressed="false">Month</button></div>
-  <button id="prev" aria-label="Previous">‹</button><button id="today">Today</button><button id="next" aria-label="Next">›</button>
+  <button id="addEv" class="addbtn">+ Event</button><button id="prev" aria-label="Previous">‹</button><button id="today">Today</button><button id="next" aria-label="Next">›</button>
  </div>
 </header>
+<div class="layout"><div>
 <div class="stats" id="stats"></div>
 <p class="range" id="range"></p>
 <p class="sample" id="sample" hidden>Meals shown are Fuel plan's sample week. Open this hub from your GitHub link, on the same phone you plan meals on, to see your own.</p>
 <div id="cal"></div>
+</div>
+<aside class="side" aria-label="To-do and calendar sync">
+ <section class="card"><h2>To-do</h2>
+  <form class="add" id="tform"><input id="tin" placeholder="Add a to-do" aria-label="New to-do" maxlength="120" autocomplete="off"><button>Add</button><input class="wide" type="date" id="tdate" aria-label="Due date (optional)" title="Due date (optional)"></form>
+  <ul class="todo" id="tlist"></ul>
+  <button id="tclear" hidden>Clear done</button>
+ </section>
+ <section class="card"><h2>Budget</h2><div id="budget"></div></section>
+ <section class="card"><h2>Calendar sync</h2>
+  <p class="mute" style="margin:0">Put your sessions in your phone calendar, or show your own calendar here.</p>
+  <div class="stack"><button id="icsOut">Add training to my calendar</button><label class="filebtn">Show my calendar here<input class="vh" type="file" id="icsIn" accept=".ics,text/calendar"></label></div>
+  <div id="calInfo" class="mute"></div>
+  <details><summary>How it works</summary>
+   <p><b>Add training to my calendar</b> downloads a calendar file with all 12 weeks of sessions, the full workout in each one, plus your own events.</p>
+   <ol><li>iPhone: open the file and tap <b>Add all</b>.</li><li>Google Calendar: on a computer, Settings → Import &amp; export → Import.</li><li>Outlook: open the file or drag it onto the calendar.</li></ol>
+   <p><b>Show my calendar here</b> reads a calendar file from you.</p>
+   <ol><li>Google Calendar on a computer: Settings → Import &amp; export → Export. Unzip it and choose the .ics file.</li><li>Outlook: File → Save Calendar.</li><li>Do it again whenever you want it refreshed. It stays on this phone or computer only.</li></ol>
+  </details>
+ </section>
+</aside>
+</div>
 </main>
 </div>
 <div class="scrim" id="scrim" hidden></div>
@@ -151,7 +199,13 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let TS=read(TKEY)||{max:{},log:{},done:{}};TS.max=TS.max||{};TS.log=TS.log||{};TS.done=TS.done||{};
 const FS=read(FKEY);
 const plan=FS&&FS.plan?FS.plan:Object.fromEntries(DN.map(d=>[d,Object.fromEntries(SL.map(([s])=>[s,(SAMPLE[d][s]||[]).map(x=>Array.isArray(x)?{m:x[0],s:x[1]}:{m:x,s:1})]))]));
-let H=Object.assign({view:"week",f:{T:true,R:true,F:true}},read(HKEY)||{});
+let H=Object.assign({view:"week",f:{T:true,R:true,F:true,P:true},todos:[],ev:[],budget:""},read(HKEY)||{});
+H.todos=H.todos||[];H.ev=H.ev||[];
+const CKEY="health-hub-cal";let CAL=read(CKEY),CALMAP={};
+function buildCal(){CALMAP={};for(const e of (CAL&&CAL.ev)||[])(CALMAP[e.d]=CALMAP[e.d]||[]).push(e)}buildCal();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,"0");
+const t12=tm=>{if(!tm)return "All day";const [a,b]=tm.split(":").map(Number);return (a%12||12)+(b?":"+pad(b):"")+(a<12?"am":"pm")};
 const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
 let cur=new Date(today);
 
@@ -178,9 +232,16 @@ function events(d){
  if(di===1||di===3)out.push({c:"R",l:"R",t:"Rugby training",s:"Evening"});
  if(di===5)out.push({c:"M",l:"R",t:"Match day",s:"Eat well the night before"});
  if(di===6&&w)out.push({c:"Z",l:"Z",t:"Rest day",s:"Walk, stretch, eat well"});
+ const k=iso(d);
+ for(const e of myEvents(d))out.push({c:"P",l:e.imp?"C":"E",t:e.t,s:t12(e.tm)+(e.imp?" · your calendar":e.rep?" · every week":"")});
+ for(const t of H.todos)if(t.d===k&&!t.done)out.push({c:"D",l:"✓",t:t.t,s:"To-do"});
  const f=dayFood(d);out.push(f.k?{c:"F",l:"F",t:"Meals · "+fmt(f.k)+" kcal",s:(f.dt?DTN[f.dt]+" · ":"")+Math.round(f.p)+" g protein"}:{c:"F",l:"F",t:"No meals planned",s:f.dt?DTN[f.dt]:"Tap to plan"});
- return out.filter(e=>H.f[e.c==="M"?"R":e.c==="Z"?"T":e.c]!==false);
+ return out.filter(e=>H.f[e.c==="M"?"R":e.c==="Z"?"T":e.c==="D"?"P":e.c]!==false);
 }
+function myEvents(d){const k=iso(d),di=dow(d),L=[];
+ for(const e of H.ev)if(e.d===k||(e.rep==="weekly"&&e.d<=k&&dow(fromIso(e.d))===di))L.push(e);
+ for(const e of CALMAP[k]||[])L.push(Object.assign({imp:1},e));
+ return L.sort((a,b)=>(a.tm||"").localeCompare(b.tm||""))}
 const evHTML=(e,iso)=>`<button class="ev ${e.c}${e.done?" done":""}" data-day="${iso}"><b>${esc(e.t)}</b><small>${esc(e.s)}${e.done?" · done":""}</small><span class="dot">${e.l}</span></button>`;
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fromIso=s=>{const [y,m,dd]=s.split("-").map(Number);return new Date(y,m-1,dd)};
@@ -216,7 +277,7 @@ function render(){
  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===H.view));
  document.querySelectorAll("#who [data-f]").forEach(b=>b.setAttribute("aria-pressed",H.f[b.dataset.f]!==false));
  $("sample").hidden=!!(FS&&FS.plan);
- renderStats();H.view==="month"?renderMonth():renderWeek();write(HKEY,H);
+ renderStats();renderTodos();renderBudget();renderCalInfo();H.view==="month"?renderMonth():renderWeek();write(HKEY,H);
 }
 function openDay(d){
  const w=pWeek(d),di=dow(d),dk=TRAIN[di],f=dayFood(d);let h=`<button class="close" id="xclose">Close</button><h2>${lbl(d,{weekday:"long",day:"numeric",month:"long"})}</h2><p class="mute">${w?`Week ${w} · ${esc(weekLabel(w))}`:"Outside the 12-week programme"}${f.dt?" · Meals planned as "+DTN[f.dt]:""}</p>`;
@@ -231,6 +292,11 @@ function openDay(d){
  }
  if(di===1||di===3)h+=`<h3><span class="dot" style="background:var(--ru)"></span>Rugby training</h3><p class="mute">Evening.${di===1?" Morning session first, so keep it sharp.":" Activation before you go."}</p>`;
  if(di===5)h+=`<h3><span class="dot" style="background:var(--mt)"></span>Match day</h3><p class="mute">Biggest meal about 6 hours before kick-off. Drink steadily through the day.</p>`;
+ const me=myEvents(d),k=iso(d),td=H.todos.filter(t=>t.d===k);
+ h+=`<h3><span class="dot" style="background:var(--pe)"></span>Your events</h3>`;
+ h+=me.map(e=>`<div class="my"><span><b>${esc(e.t)}</b> <small class="mute">${t12(e.tm)}${e.rep?" · every week":""}${e.imp?" · from your calendar":""}</small></span>${e.imp?"":`<button class="x" data-evdel="${e.id}" aria-label="Delete ${esc(e.t)}${e.rep?" (every week)":""}">×</button>`}</div>`).join("")||`<p class="mute">Nothing else on.</p>`;
+ h+=td.map(t=>`<div class="my"><span>✓ ${esc(t.t)} <small class="mute">To-do${t.done?" · done":""}</small></span></div>`).join("");
+ h+=`<div class="go"><button data-addon="${k}">+ Add event</button></div>`;
  h+=`<h3><span class="dot" style="background:var(--fd)"></span>Meals · ${fmt(f.k)} kcal · ${Math.round(f.p)} g protein</h3>`;
  if(f.tg){const pc=Math.min(100,f.k/f.tg.k*100);h+=`<div class="mute">Target ${fmt(f.tg.k)} kcal · ${f.tg.p} g protein (${Math.round(f.k/f.tg.k*100)}%)</div><div class="bar"><i style="width:${pc}%"></i></div>`}
  h+=f.rows.map(r=>`<div class="slot"><b>${r.n}</b><span>${r.its.length?r.its.map(i=>esc(i.n)+(i.s!==1?` <small>×${i.s}</small>`:"")).join("<br>"):`<small>Nothing planned</small>`}</span><small>${r.t}</small></div>`).join("");
@@ -240,6 +306,66 @@ function openDay(d){
  const dn=$("xdone");if(dn)dn.onchange=()=>{TS=read(TKEY)||TS;TS.done=TS.done||{};TS.done[w+"-"+dk]=dn.checked;write(TKEY,TS);render()};
 }
 function closeDay(){$("drawer").hidden=true;$("scrim").hidden=true}
+function openAdd(k){
+ $("drawer").innerHTML=`<button class="close" id="xclose">Close</button><h2>Add event</h2><p class="mute">It shows on your calendar here, and goes into your phone calendar if you use "Add training to my calendar".</p>
+ <form class="evf" id="evform"><label>What<input id="ef-t" required maxlength="80" autocomplete="off"></label><label>Date<input type="date" id="ef-d" value="${k}" required></label><label>Time (optional)<input type="time" id="ef-tm"></label><label>Repeats<select id="ef-r"><option value="">Doesn't repeat</option><option value="weekly">Every week</option></select></label><div class="go"><button>Save event</button></div></form>`;
+ $("drawer").hidden=false;$("scrim").hidden=false;$("ef-t").focus()}
+// ---------- to-do ----------
+function renderTodos(){
+ const L=[...H.todos].sort((a,b)=>(a.done-b.done)||((a.d||"9")<(b.d||"9")?-1:(a.d||"9")>(b.d||"9")?1:0));
+ $("tlist").innerHTML=L.map(t=>`<li class="${t.done?"is-done":""}"><label><input type="checkbox" data-tdone="${t.id}" ${t.done?"checked":""}><span>${esc(t.t)}</span>${t.d?`<small>${lbl(fromIso(t.d),{day:"numeric",month:"short"})}</small>`:""}</label><button class="x" data-tdel="${t.id}" aria-label="Delete ${esc(t.t)}">×</button></li>`).join("")||`<li class="mute" style="border:0;padding:6px 0">Nothing to do. Nice.</li>`;
+ $("tclear").hidden=!H.todos.some(t=>t.done)}
+// ---------- budget ----------
+function renderBudget(){
+ $("budget").innerHTML=H.budget?`<div class="stack"><a class="filebtn" href="${esc(H.budget)}" target="_blank" rel="noopener">Open my budget</a><button id="bEdit">Change link</button></div>`
+ :`<p class="mute" style="margin:0">Paste the link to your budget spreadsheet (Google Sheets, Excel online) to open it from here.</p><form class="add" id="bform" style="margin-top:8px"><input id="bin" type="url" placeholder="https://…" aria-label="Budget spreadsheet link" required><button>Save</button></form>`}
+// ---------- calendar files ----------
+const ymd=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+const icsEsc=s=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+function fold(l){const o=[];while(l.length>60){o.push(l.slice(0,60));l=" "+l.slice(60)}o.push(l);return o.join("\r\n")}
+function sessText(w,dk){let L=0;return session(w,dk).map(p=>{if(p.k==="wu")return "Warm-up: "+p.lines.join(" ");if(p.k==="cd")return "Cool-down: "+p.lines.join(" ");
+ const b=p.t==="str"?(p.test?TEST:p.sch).map(([s,r,pc])=>{const m=maxOf(p.lift);return `  ${s} x ${r} @ ${pc}%`+(m?` (${r25(m*pc/100)} kg)`:"")}):p.lines.map(x=>"  "+x);
+ return "ABCDEFG"[L++]+". "+headOf(p)+"\n"+b.join("\n")}).join("\n\n")}
+function exportIcs(){
+ const now=new Date(),st=now.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",V=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Health hub//EN","CALSCALE:GREGORIAN"];
+ const add=(id,sum,desc,d,tm,rep)=>{V.push("BEGIN:VEVENT","UID:"+id+"@health-hub","DTSTAMP:"+st);
+  if(tm){const [a,b]=tm.split(":");V.push("DTSTART:"+ymd(d)+"T"+a+b+"00","DURATION:PT1H")}else V.push("DTSTART;VALUE=DATE:"+ymd(d),"DTEND;VALUE=DATE:"+ymd(addD(d,1)));
+  if(rep)V.push("RRULE:FREQ=WEEKLY");V.push(fold("SUMMARY:"+icsEsc(sum)));if(desc)V.push(fold("DESCRIPTION:"+icsEsc(desc)));V.push("END:VEVENT")};
+ for(let i=0;i<84;i++){const d=addD(pStart,i),w=pWeek(d),dk=TRAIN[dow(d)];if(!dk)continue;
+  const ps=session(w,dk).filter(p=>p.k!=="wu"&&p.k!=="cd");
+  add("sb-"+w+"-"+dk,dk==="thu"?"Activation before rugby":"Training: "+ps.slice(0,2).map(headOf).join(" + "),`Week ${w} · ${weekLabel(w)}\n\n`+sessText(w,dk),d,"")}
+ for(const e of H.ev)add("ev-"+e.id,e.t,"",fromIso(e.d),e.tm,e.rep);
+ V.push("END:VCALENDAR");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([V.join("\r\n")],{type:"text/calendar"}));a.download="training-block.ics";document.body.appendChild(a);a.click();a.remove()}
+function icsDate(v){const m=String(v).match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);if(!m)return null;
+ if(!m[4])return {d:new Date(+m[1],m[2]-1,+m[3]),tm:""};
+ const dt=m[7]?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]);
+ return {d:new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()),tm:pad(dt.getHours())+":"+pad(dt.getMinutes())}}
+function parseIcs(txt){
+ const lines=txt.replace(/\r?\n[ \t]/g,"").split(/\r?\n/),raw=[];let c=null;
+ for(const ln of lines){if(ln==="BEGIN:VEVENT")c={ex:[]};else if(ln==="END:VEVENT"){if(c&&c.s&&!c.x)raw.push(c);c=null}
+  else if(c){const i=ln.indexOf(":");if(i<0)continue;const name=ln.slice(0,i).split(";")[0].toUpperCase(),v=ln.slice(i+1);
+   if(name==="SUMMARY")c.t=v.replace(/\\n/gi," ").replace(/\\([,;\\])/g,"$1");
+   else if(name==="DTSTART")c.s=icsDate(v);
+   else if(name==="RRULE")c.r=Object.fromEntries(v.split(";").map(x=>x.split("=")));
+   else if(name==="EXDATE")v.split(",").forEach(x=>{const q=icsDate(x);if(q)c.ex.push(iso(q.d))});
+   else if(name==="UID")c.uid=v;else if(name==="RECURRENCE-ID"){const q=icsDate(v);if(q)c.rid=iso(q.d)}
+   else if(name==="STATUS"&&v.toUpperCase()==="CANCELLED")c.x=1}}
+ const moved={};for(const e of raw)if(e.rid)(moved[e.uid]=moved[e.uid]||[]).push(e.rid);
+ const lo=addD(today,-62),hi=addD(today,400),out=[],BD={MO:0,TU:1,WE:2,TH:3,FR:4,SA:5,SU:6};
+ for(const e of raw){const t=e.t||"Busy",ex=e.ex.concat(e.rid?[]:moved[e.uid]||[]);
+  const put=d=>{if(d>=lo&&d<=hi&&!ex.includes(iso(d))&&out.length<4000)out.push({t,d:iso(d),tm:e.s.tm})};
+  if(!e.r||e.rid){put(e.s.d);continue}
+  const fq=e.r.FREQ,iv=+e.r.INTERVAL||1,cnt=+e.r.COUNT||1e9,un=e.r.UNTIL?icsDate(e.r.UNTIL).d:null;let n=0;
+  const stop=d=>(un&&d>un)||n>=cnt||d>hi;
+  if(fq==="WEEKLY"){const days=e.r.BYDAY?e.r.BYDAY.split(",").map(x=>BD[x.slice(-2)]).filter(x=>x!==undefined).sort():[dow(e.s.d)];let wk=monday(e.s.d);
+   outer:for(let it=0;it<3000;it++){for(const di of days){const d=addD(wk,di);if(d<e.s.d)continue;if(stop(d))break outer;n++;put(d)}wk=addD(wk,7*iv)}}
+  else for(let it=0;it<5000;it++){const s=e.s.d;let d;
+   if(fq==="DAILY")d=addD(s,it*iv);else if(fq==="MONTHLY"){d=new Date(s.getFullYear(),s.getMonth()+it*iv,s.getDate());if(d.getDate()!==s.getDate())continue}
+   else if(fq==="YEARLY")d=new Date(s.getFullYear()+it*iv,s.getMonth(),s.getDate());else{put(s);break}
+   if(stop(d))break;n++;put(d)}}
+ return out}
+function renderCalInfo(){$("calInfo").innerHTML=CAL?`Showing ${fmt(CAL.ev.length)} events from <b>${esc(CAL.name)}</b> <button class="x" id="calRm" style="font-size:14px;min-width:0;padding:0 6px;text-decoration:underline">Remove</button>`:""}
 
 // ---------- events ----------
 $("cal").addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(j){cur=addD(cur,+j.dataset.jump);render();return}const b=e.target.closest("[data-day]");if(b)openDay(fromIso(b.dataset.day))});
@@ -248,8 +374,24 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("drawer").hidden)closeDay
 $("drawer").addEventListener("click",e=>{
  if(e.target.id==="xclose"){closeDay();return}
  const gt=e.target.closest("[data-gotrain]");if(gt){const s=read(TKEY)||{};s.week=+gt.dataset.gotrain;s.tab="plan";write(TKEY,s)}
+ const ad=e.target.closest("[data-addon]");if(ad){openAdd(ad.dataset.addon);return}
+ const ed=e.target.closest("[data-evdel]");if(ed){H.ev=H.ev.filter(x=>x.id!==ed.dataset.evdel);render();ed.closest(".my").remove();return}
  const gf=e.target.closest("[data-gofuel]");if(gf){const s=read(FKEY);if(s){s.day=gf.dataset.gofuel;write(FKEY,s)}}
 });
+$("drawer").addEventListener("submit",e=>{if(e.target.id!=="evform")return;e.preventDefault();const t=$("ef-t").value.trim(),d=$("ef-d").value;if(!t||!d)return;
+ H.ev.push({id:uid(),t,d,tm:$("ef-tm").value,rep:$("ef-r").value});H.f.P=true;cur=fromIso(d);render();openDay(fromIso(d))});
+$("addEv").onclick=()=>openAdd(iso(same(monday(cur),monday(today))?today:monday(cur)));
+$("tform").onsubmit=e=>{e.preventDefault();const t=$("tin").value.trim();if(!t)return;H.todos.push({id:uid(),t,d:$("tdate").value||"",done:false});$("tin").value="";$("tdate").value="";render();$("tin").focus()};
+$("tlist").addEventListener("change",e=>{const id=e.target.dataset.tdone;if(!id)return;const t=H.todos.find(x=>x.id===id);if(t){t.done=e.target.checked;render()}});
+$("tlist").addEventListener("click",e=>{const b=e.target.closest("[data-tdel]");if(b){H.todos=H.todos.filter(x=>x.id!==b.dataset.tdel);render()}});
+$("tclear").onclick=()=>{H.todos=H.todos.filter(t=>!t.done);render()};
+$("budget").addEventListener("submit",e=>{e.preventDefault();const v=$("bin").value.trim();if(/^https?:\/\//i.test(v)){H.budget=v;render()}});
+$("budget").addEventListener("click",e=>{if(e.target.id==="bEdit"){H.budget="";render();$("bin").focus()}});
+$("toBudget").addEventListener("click",e=>{if(H.budget){e.preventDefault();open(H.budget,"_blank","noopener")}else{e.preventDefault();$("budget").scrollIntoView({behavior:"smooth",block:"center"});const i=$("bin");if(i)i.focus()}});
+$("icsOut").onclick=exportIcs;
+$("icsIn").onchange=async e=>{const file=e.target.files[0];if(!file)return;const ev=parseIcs(await file.text());
+ CAL={name:file.name,ev};try{localStorage.setItem(CKEY,JSON.stringify(CAL))}catch(_){}buildCal();e.target.value="";H.f.P=true;render()};
+$("calInfo").addEventListener("click",e=>{if(e.target.id==="calRm"){CAL=null;localStorage.removeItem(CKEY);buildCal();render()}});
 $("toProg").addEventListener("click",()=>{const s=read(TKEY)||{};s.tab="progress";write(TKEY,s)});
 $("toTrain").addEventListener("click",()=>{const s=read(TKEY)||{};s.tab="plan";write(TKEY,s)});
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){H.view=b.dataset.view;render()}});
