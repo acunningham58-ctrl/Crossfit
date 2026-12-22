@@ -178,6 +178,8 @@ label.done input{width:22px;height:22px;accent-color:var(--fd)}
 .sample{font-size:13px;color:var(--mute);margin:-4px 0 12px}
 [hidden]{display:none!important}
 .sessed{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.sessed select,.sessed input,.slot .mt{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}.slot .mt{padding:3px 6px;font-size:13px}.slot .why{display:block;font-weight:400;font-size:11px;color:var(--mute)}.sessbar{margin:6px 0;padding:8px 12px;border-radius:12px;background:var(--ru);color:#fff;font-size:14px}
+.scope{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0;font-size:14px}.scope label{display:flex;align-items:center;gap:6px}.oneoff{margin:6px 0;padding:8px 12px;border-radius:12px;background:rgba(255,190,60,.15);font-size:14px}.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.up .upb{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;width:100%;cursor:pointer;padding:2px 0;border-radius:8px}.up .upb:hover,.up .upb:focus-visible{background:rgba(255,255,255,.06);outline:2px solid transparent}.up .upb:focus-visible{outline-color:var(--ru)}.up .ups{display:block;width:auto;color:var(--mute);font-size:11px}.up .upe{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -285,11 +287,16 @@ const hhmm=m=>pad(Math.floor(m/60)%24)+":"+pad(m%60);
 const fmtT=m=>t12(hhmm(Math.round(m/15)*15));
 const shared=()=>!!(FS&&FS.plan);
 function getSess(){const x=shared()?FS.sess:H.sess;return x===undefined?JSON.parse(JSON.stringify(DEF_SESS)):(x||{})}
+// one-off changes for a single date: {"YYYY-MM-DD": {k,t} | null for no session}
+function getSx(){const x=(shared()?FS.sessx:H.sessx)||{},cut=addD(today,-60);for(const k in x)if(fromIso(k)<cut)delete x[k];return x}
+const hasOne=d=>Object.prototype.hasOwnProperty.call(getSx(),iso(d));
+function sessFor(d){return hasOne(d)?getSx()[iso(d)]:(getSess()[DN[dow(d)]]||null)}
+let sessScope="one";   // the day panel edits "just this date" unless you pick "every week"
 function getMt(){return (shared()?FS.mtime:H.mtime)||{}}
 function putShared(k,v){if(shared()){const F=read(FKEY)||FS;F[k]=v;FS[k]=v;write(FKEY,F)}else{H[k]=v;write(HKEY,H)}}
 // meal times for a day: built around the session (as in Fuel plan), then your own times on top
-function dayTimes(D){
- const ss=getSess()[D]||null,T=ss&&SESS_K[ss.k]?toMin(ss.t):null,o=Object.assign({},BASE_MIN);let why={};
+function dayTimes(D,d){
+ const ss=d?sessFor(d):(getSess()[D]||null),T=ss&&SESS_K[ss.k]?toMin(ss.t):null,o=Object.assign({},BASE_MIN);let why={};
  if(ss&&T!=null){const E=T+SESS_K[ss.k].len,kick=ss.k==="match"?"kick-off":"the session";
   if(ss.k==="match"){o.b=Math.max(420,T-360);o.l=T-180;o.s1=Math.round((o.b+o.l)/2/15)*15;o.pre=T-75;o.s2=E+15;o.d=E+150;
    why={b:"about 6 h before kick-off",s1:"keep sipping fluids",l:"about 3 h before kick-off",pre:"last top-up before the warm-up",s2:"straight after the final whistle",d:"recovery meal"}}
@@ -331,7 +338,7 @@ function events(d){
  if(w&&dk){const ps=session(w,dk).filter(p=>p.k!=="wu"&&p.k!=="cd");
   if(dk==="thu")out.push({c:"T",l:"A",t:"Activation before rugby",s:"About 15 min",w,dk});
   else out.push({c:"T",l:"T",t:ps.slice(0,2).map(headOf).join(" + "),s:(dk==="tue"?"Morning · ":"")+"About "+Math.round(sessMin(w,dk)/5)*5+" min",w,dk,done:!!TS.done[w+"-"+dk]});}
- {const ss=getSess()[DN[di]];if(ss&&SESS_K[ss.k]){const K=SESS_K[ss.k];out.push({c:K.c,l:"R",t:ss.k==="match"?"Match day":K.n,s:(ss.k==="match"?"Kick-off ":"")+t12(ss.t)})}}
+ {const ss=sessFor(d);if(ss&&SESS_K[ss.k]){const K=SESS_K[ss.k];out.push({c:K.c,l:"R",t:ss.k==="match"?"Match day":K.n,s:(ss.k==="match"?"Kick-off ":"")+t12(ss.t)})}}
  if(di===6&&w)out.push({c:"Z",l:"Z",t:"Rest day",s:"Walk, stretch, eat well"});
  const k=iso(d);
  for(const e of myEvents(d))out.push({c:"P",l:e.imp?"C":"E",t:e.t,s:t12(e.tm)+(e.imp?" · your calendar":e.rep?" · every week":"")});
@@ -395,7 +402,7 @@ function renderDash(){
  // 4. up next
  const up=[];for(let i=0;i<10&&up.length<6;i++){const d=addD(today,i);for(const e of events(d))if(e.c!=="F"&&up.length<6)up.push([d,e])}
  const DC={T:"--tr",R:"--ru",M:"--mt",Z:"--rs",P:"--pe",D:"--de"};
- P.push(`<section class="pn"><h3>Up next</h3><ul class="up">${up.map(([d,e])=>`<li><small>${i0(d)}</small><span class="dot" style="background:var(${DC[e.c]})"></span><span>${esc(e.t)}</span></li>`).join("")||`<li>Nothing coming up.</li>`}</ul></section>`);
+ P.push(`<section class="pn"><h3>Up next</h3><ul class="up">${up.map(([d,e])=>`<li><button class="upb" data-day="${iso(d)}" title="Open ${esc(e.t)} to change or skip it"><small>${i0(d)}</small><span class="dot" style="background:var(${DC[e.c]})"></span><span>${esc(e.t)}${e.s?`<small class="ups">${esc(e.s)}</small>`:""}</span><span class="upe" aria-hidden="true">›</span></button></li>`).join("")||`<li>Nothing coming up.</li>`}</ul><p class="mute" style="font-size:12px">Tap one to change, move or skip it.</p><div class="go" style="margin-top:auto"><button data-addon="${iso(today)}">+ Add event</button></div></section>`);
  // 5. training load
  const load=[...Array(12)].map((_,i)=>DKS.reduce((a,dk)=>a+sessMin(i+1,dk),0)+15),lm=Math.max(...load);
  P.push(`<section class="pn w2"><h3>Training minutes per week</h3><div class="legend"><span>Lighter weeks 4 and 8 let you recover. ${w?"Highlighted: this week.":""}</span></div><div class="bars" role="img" aria-label="Training minutes per week, ${Math.min(...load)} to ${lm} minutes">${load.map((v,i)=>`<div class="b${w===i+1?" now":""}" tabindex="0" data-tip="Week ${i+1} · ${esc(weekLabel(i+1))}: ${v} min"><i style="height:${v/lm*100}%"></i>${w===i+1?`<span class="lab">${v}</span>`:""}</div>`).join("")}</div><div class="xl">${load.map((_,i)=>`<span>${i+1}</span>`).join("")}</div>${tbl(["Week","Minutes"],load.map((v,i)=>[i+1,v]))}</section>`);
@@ -414,7 +421,7 @@ function renderDash(){
  const L=TS.log,rv=[["2k row · week 1",L["1-tue-met"]],["9 × 1:40 · week 2",L["2-tue-met"]],["9 × 1:40 · week 6",L["6-tue-met"]],["9 × 1:40 · week 10",L["10-tue-met"]],["2k row · week 12",L["12-tue-met"]]];
  P.push(`<section class="pn"><h3>Rowing tests</h3><div class="rowt">${rv.map(([n,v])=>`<span>${n}</span><b>${v?esc(v):"–"}</b>`).join("")}</div><p class="mute" style="margin-top:auto">Log them in the training app. The 9 × 1:40 score is your average metres.</p></section>`);
  // 9. next match
- {const SS=getSess();let nm=0;while(nm<7&&!(SS[DN[dow(addD(today,nm))]]||{}).k?.startsWith("match"))nm++;
+ {let nm=0;while(nm<7&&(sessFor(addD(today,nm))||{}).k!=="match")nm++;const SS={[DN[dow(addD(today,nm))]]:sessFor(addD(today,nm%7))};
  P.push(nm<7?`<section class="pn"><h3>Next match</h3><div class="big">${nm===0?"Today":nm===1?"Tomorrow":nm+" days"}</div><div class="mute">${lbl(addD(today,nm),{weekday:"long",day:"numeric",month:"short"})} · kick-off ${t12(SS[DN[dow(addD(today,nm))]].t)}</div><p class="mute" style="margin-top:auto">${nm<=1?"Big carb meal about 6 hours before kick-off. Drink steadily.":"Train hard early in the week, keep the day before light."}</p></section>`:`<section class="pn"><h3>Next match</h3><div class="big">None set</div><p class="mute" style="margin-top:auto">Tap a day and set its session to Match.</p></section>`)}
 
  // 10. 12 weeks, day by day
@@ -456,7 +463,7 @@ function openDay(d){
   if(dk!=="thu")h+=`<label class="done"><input type="checkbox" id="xdone" ${TS.done[w+"-"+dk]?"checked":""}> Session done</label>`;
   h+=`<div class="go"><a href="index.html" data-gotrain="${w}">Open in training app</a></div>`;
  }
- h+=sessBlock(DN[di]);
+ h+=sessBlock(d);
  const me=myEvents(d),k=iso(d),td=H.todos.filter(t=>t.d===k);
  h+=`<h3><span class="dot" style="background:var(--pe)"></span>Your events</h3>`;
  h+=me.map(e=>`<div class="my"><span><b>${esc(e.t)}</b> <small class="mute">${t12(e.tm)}${e.rep?" · every week":""}${e.imp?" · from your calendar":""}</small></span>${e.imp?"":`<button class="x" data-evdel="${e.id}" aria-label="Delete ${esc(e.t)}${e.rep?" (every week)":""}">×</button>`}</div>`).join("")||`<p class="mute">Nothing else on.</p>`;
@@ -464,7 +471,7 @@ function openDay(d){
  h+=`<div class="go"><button data-addon="${k}">+ Add event</button></div>`;
  h+=`<h3><span class="dot" style="background:var(--fd)"></span>Meals · ${fmt(f.k)} kcal · ${Math.round(f.p)} g protein</h3>`;
  if(f.tg){const pc=Math.min(100,f.k/f.tg.k*100);h+=`<div class="mute">Target ${fmt(f.tg.k)} kcal · ${f.tg.p} g protein (${Math.round(f.k/f.tg.k*100)}%)</div><div class="bar"><i style="width:${pc}%"></i></div>`}
- {const TL=dayTimes(f.D),rows=f.rows.slice().sort((a,b)=>TL.o[a.s]-TL.o[b.s]);let marked=!TL.ss;
+ {const TL=dayTimes(f.D,d),rows=f.rows.slice().sort((a,b)=>TL.o[a.s]-TL.o[b.s]);let marked=!TL.ss;
   const bar=()=>{const K=SESS_K[TL.ss.k];return `<div class="sessbar"><span aria-hidden="true">${K.e}</span> <b>${esc(K.n)}</b> ${fmtT(TL.T)}–${fmtT(TL.E)}</div>`};
   h+=rows.map(r=>{let pre="";if(!marked&&TL.o[r.s]>TL.T){marked=true;pre=bar()}
    return pre+`<div class="slot"><b>${r.n}${TL.why[r.s]?`<small class="why">${esc(TL.why[r.s])}</small>`:""}</b><span>${r.its.length?r.its.map(i=>esc(i.n)+(i.s!==1?` <small>×${i.s}</small>`:"")).join("<br>"):`<small>Nothing planned</small>`}</span><input type="time" class="mt" data-mt="${r.s}" value="${hhmm(Math.round(TL.o[r.s]/15)*15)}" step="900" aria-label="${esc(r.n)} time"></div>`}).join("")+(marked?"":bar());
@@ -476,20 +483,34 @@ function openDay(d){
  wireDay(d);
  const dn=$("xdone");if(dn)dn.onchange=()=>{TS=read(TKEY)||TS;TS.done=TS.done||{};TS.done[w+"-"+dk]=dn.checked;write(TKEY,TS);render()};
 }
-function sessBlock(D){
- const ss=getSess()[D]||null,K=ss&&SESS_K[ss.k];
+function sessBlock(d){
+ const D=DN[dow(d)],ss=sessFor(d),one=hasOne(d),usual=getSess()[D]||null,K=ss&&SESS_K[ss.k],dl=lbl(d,{weekday:"short",day:"numeric",month:"short"});
  const tip=!ss?"No session. Meals use the standard times.":ss.k==="match"?"Biggest meal about 6 hours before kick-off. Drink steadily through the day.":ss.k==="gym"?"Fuel with carbs before, protein and carbs after.":"Carb top-up about an hour before, recovery snack straight after.";
- return `<h3><span class="dot" style="background:var(--${ss&&ss.k==="match"?"mt":"ru"})"></span>${K?esc(K.n)+" · "+t12(ss.t):"Session"}</h3>
- <div class="sessed"><select id="hs-k" aria-label="Session"><option value="">No session</option>${Object.entries(SESS_K).map(([k,v])=>`<option value="${k}" ${ss&&ss.k===k?"selected":""}>${v.n}</option>`).join("")}</select>${ss?`<input type="time" id="hs-t" value="${esc(ss.t)}" step="900" aria-label="Start time"><select id="hs-mv" aria-label="Move to another day"><option value="">Move to…</option>${DN.filter(x=>x!==D).map(x=>`<option value="${x}">${x}${getSess()[x]?" (swap)":""}</option>`).join("")}</select>`:""}</div>
+ const wk=monday(d),days=DN.map((x,i)=>[x,addD(wk,i)]).filter(([x])=>x!==D);
+ return `<h3><span class="dot" style="background:var(--${ss&&ss.k==="match"?"mt":"ru"})"></span>${K?esc(K.n)+" · "+t12(ss.t):"No session"}</h3>
+ ${one?`<p class="oneoff">Changed for ${dl} only. Usually ${usual?esc(SESS_K[usual.k].n)+" "+t12(usual.t):"no session"}. <button class="lnk" id="hs-usual">Back to usual</button></p>`:""}
+ ${ss&&!one?`<div class="go"><button id="hs-skip">✕ No ${ss.k==="match"?"match":"session"} on ${dl}</button></div>`:""}
+ <div class="scope" role="radiogroup" aria-label="Change which days"><label><input type="radio" name="hs-sc" value="one" ${sessScope==="one"?"checked":""}> Just ${dl}</label><label><input type="radio" name="hs-sc" value="all" ${sessScope==="all"?"checked":""}> Every ${lbl(d,{weekday:"long"})}</label></div>
+ <div class="sessed"><select id="hs-k" aria-label="Session"><option value="">No session</option>${Object.entries(SESS_K).map(([k,v])=>`<option value="${k}" ${ss&&ss.k===k?"selected":""}>${v.n}</option>`).join("")}</select>${ss?`<input type="time" id="hs-t" value="${esc(ss.t)}" step="900" aria-label="Start time"><select id="hs-mv" aria-label="Move to another day"><option value="">Move to…</option>${days.map(([x,dd])=>`<option value="${x}">${sessScope==="one"?lbl(dd,{weekday:"short",day:"numeric"}):x}${(sessScope==="one"?sessFor(dd):getSess()[x])?" (swap)":""}</option>`).join("")}</select>`:""}</div>
  <p class="mute">${tip} Changes show in Fuel plan too.</p>`}
 // session and meal-time edits from the day panel
-function wireDay(d){const D=DN[dow(d)],again=()=>{render();openDay(d)};
- const k=$("hs-k");if(k)k.onchange=()=>{const S=getSess();if(!k.value)delete S[D];else S[D]={k:k.value,t:(S[D]&&S[D].t)||(k.value==="match"?"15:00":k.value==="gym"?"18:00":"19:00")};putShared("sess",S);again()};
- const t=$("hs-t");if(t)t.onchange=()=>{if(!/^\d{2}:\d{2}$/.test(t.value))return;const S=getSess();if(S[D]){S[D].t=t.value;putShared("sess",S);again()}};
- const mv=$("hs-mv");if(mv)mv.onchange=()=>{const to=mv.value;if(!to)return;const S=getSess(),a=S[D],b=S[to];S[to]=a;if(b)S[D]=b;else delete S[D];putShared("sess",S);again()};
+function wireDay(d){const D=DN[dow(d)],k0=iso(d),again=()=>{render();openDay(d)};
+ const putSx=X=>putShared("sessx",X);
+ // set this day's session, for this date only or every week
+ const setDay=v=>{if(sessScope==="one"){const X=getSx();X[k0]=v||null;putSx(X)}else{const S=getSess();if(v)S[D]=v;else delete S[D];putShared("sess",S);const X=getSx();if(k0 in X){delete X[k0];putSx(X)}}};
+ document.querySelectorAll('#drawer [name="hs-sc"]').forEach(r=>r.onchange=()=>{sessScope=r.value;openDay(d)});
+ const k=$("hs-k");if(k)k.onchange=()=>{const c=sessFor(d);setDay(k.value?{k:k.value,t:(c&&c.t)||(k.value==="match"?"15:00":k.value==="gym"?"18:00":"19:00")}:null);again()};
+ const t=$("hs-t");if(t)t.onchange=()=>{if(!/^\d{2}:\d{2}$/.test(t.value))return;const c=sessFor(d);if(c){setDay({k:c.k,t:t.value});again()}};
+ const mv=$("hs-mv");if(mv)mv.onchange=()=>{const to=mv.value;if(!to)return;
+  if(sessScope==="one"){const td=addD(monday(d),DN.indexOf(to)),X=getSx(),a=sessFor(d),b=sessFor(td);X[iso(td)]=a;X[k0]=b||null;putSx(X)}
+  else{const S=getSess(),a=S[D],b=S[to];S[to]=a;if(b)S[D]=b;else delete S[D];putShared("sess",S)}
+  again()};
+ const sk=$("hs-skip");if(sk)sk.onclick=()=>{const X=getSx();X[k0]=null;putSx(X);again()};
+ const us=$("hs-usual");if(us)us.onclick=()=>{const X=getSx();delete X[k0];putSx(X);again()};
  document.querySelectorAll("#drawer [data-mt]").forEach(inp=>inp.onchange=()=>{if(!/^\d{2}:\d{2}$/.test(inp.value))return;const M=getMt();M[D]=Object.assign({},M[D],{[inp.dataset.mt]:inp.value});putShared("mtime",M);again()});
  const rs=$("mtreset");if(rs)rs.onclick=()=>{const M=getMt();delete M[D];putShared("mtime",M);again()};
-}function closeDay(){$("drawer").hidden=true;$("scrim").hidden=true}
+}
+function closeDay(){$("drawer").hidden=true;$("scrim").hidden=true}
 function openAdd(k){
  $("drawer").innerHTML=`<button class="close" id="xclose">Close</button><h2>Add event</h2><p class="mute">It shows on your calendar here, and goes into your phone calendar if you use "Add training to my calendar".</p>
  <form class="evf" id="evform"><label>What<input id="ef-t" required maxlength="80" autocomplete="off"></label><label>Date<input type="date" id="ef-d" value="${k}" required></label><label>Time (optional)<input type="time" id="ef-tm"></label><label>Repeats<select id="ef-r"><option value="">Doesn't repeat</option><option value="weekly">Every week</option></select></label><div class="go"><button>Save event</button></div></form>`;
@@ -548,7 +569,7 @@ function parseIcs(txt){
 function renderCalInfo(){$("calInfo").innerHTML=CAL?`Showing ${fmt(CAL.ev.length)} events from <b>${esc(CAL.name)}</b> <button class="x" id="calRm" style="font-size:14px;min-width:0;padding:0 6px;text-decoration:underline">Remove</button>`:""}
 
 // ---------- events ----------
-$("cal").addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(j){cur=addD(cur,+j.dataset.jump);render();return}const b=e.target.closest("[data-day]");if(b)openDay(fromIso(b.dataset.day))});
+$("cal").addEventListener("click",e=>{const ad=e.target.closest("[data-addon]");if(ad){openAdd(ad.dataset.addon);return}const j=e.target.closest("[data-jump]");if(j){cur=addD(cur,+j.dataset.jump);render();return}const b=e.target.closest("[data-day]");if(b)openDay(fromIso(b.dataset.day))});
 $("scrim").onclick=closeDay;
 const tip=$("tip");
 function showTip(el){const t=el&&el.dataset.tip;if(!t){tip.hidden=true;return}tip.textContent=t;tip.hidden=false;const r=el.getBoundingClientRect();tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,r.left+r.width/2-tip.offsetWidth/2))+"px";tip.style.top=Math.max(8,r.top-tip.offsetHeight-8)+"px"}
