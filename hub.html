@@ -177,6 +177,7 @@ label.done{display:flex;align-items:center;gap:8px;font-weight:800;margin-top:8p
 label.done input{width:22px;height:22px;accent-color:var(--fd)}
 .sample{font-size:13px;color:var(--mute);margin:-4px 0 12px}
 [hidden]{display:none!important}
+.sessed{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.sessed select,.sessed input,.slot .mt{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}.slot .mt{padding:3px 6px;font-size:13px}.slot .why{display:block;font-weight:400;font-size:11px;color:var(--mute)}.sessbar{margin:6px 0;padding:8px 12px;border-radius:12px;background:var(--ru);color:#fff;font-size:14px}
 </style>
 </head>
 <body>
@@ -274,7 +275,35 @@ const FS=read(FKEY);
 const plan=FS&&FS.plan?FS.plan:Object.fromEntries(DN.map(d=>[d,Object.fromEntries(SL.map(([s])=>[s,(SAMPLE[d][s]||[]).map(x=>Array.isArray(x)?{m:x[0],s:x[1]}:{m:x,s:1})]))]));
 let H=Object.assign({view:"dash",f:{T:true,R:true,F:true,P:true},todos:[],ev:[]},read(HKEY)||{});
 H.todos=H.todos||[];H.ev=H.ev||[];if(!["dash","week","month"].includes(H.view))H.view="dash";
-const CKEY="health-hub-cal";let CAL=read(CKEY),CALMAP={};
+// ---------- sessions and meal times (shared with Fuel plan, so both show the same day) ----------
+// Saved in Fuel plan's data (sess, mtime) once Fuel plan has been opened; until then, in the hub's own data.
+const SESS_K={train:{n:"Rugby training",e:"🏉",len:90,c:"R"},gym:{n:"CrossFit",e:"🏋️",len:60,c:"R"},match:{n:"Match",e:"🏉",len:100,c:"M"}};
+const DEF_SESS={Tue:{k:"train",t:"19:00"},Thu:{k:"train",t:"19:00"},Sat:{k:"match",t:"15:00"}};
+const BASE_MIN={b:480,s1:630,l:780,pre:960,d:1140,s2:1290};
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
+const hhmm=m=>pad(Math.floor(m/60)%24)+":"+pad(m%60);
+const fmtT=m=>t12(hhmm(Math.round(m/15)*15));
+const shared=()=>!!(FS&&FS.plan);
+function getSess(){const x=shared()?FS.sess:H.sess;return x===undefined?JSON.parse(JSON.stringify(DEF_SESS)):(x||{})}
+function getMt(){return (shared()?FS.mtime:H.mtime)||{}}
+function putShared(k,v){if(shared()){const F=read(FKEY)||FS;F[k]=v;FS[k]=v;write(FKEY,F)}else{H[k]=v;write(HKEY,H)}}
+// meal times for a day: built around the session (as in Fuel plan), then your own times on top
+function dayTimes(D){
+ const ss=getSess()[D]||null,T=ss&&SESS_K[ss.k]?toMin(ss.t):null,o=Object.assign({},BASE_MIN);let why={};
+ if(ss&&T!=null){const E=T+SESS_K[ss.k].len,kick=ss.k==="match"?"kick-off":"the session";
+  if(ss.k==="match"){o.b=Math.max(420,T-360);o.l=T-180;o.s1=Math.round((o.b+o.l)/2/15)*15;o.pre=T-75;o.s2=E+15;o.d=E+150;
+   why={b:"about 6 h before kick-off",s1:"keep sipping fluids",l:"about 3 h before kick-off",pre:"last top-up before the warm-up",s2:"straight after the final whistle",d:"recovery meal"}}
+  else if(T>=1080){o.d=T-180;o.pre=T-60;o.s2=E+30;o.l=Math.min(780,o.d-180);o.s1=Math.round((o.b+o.l)/2/15)*15;
+   why={d:"early dinner, about 3 h before",pre:"carb top-up, about 1 h before",s2:"recovery, within 30 min of finishing"}}
+  else if(T>=720){o.pre=T-(T>=900?60:45);o.l=Math.max(o.b+180,Math.min(780,T-150));o.s1=Math.round((o.b+o.l)/2/15)*15;
+   why={l:"about 2½ h before "+kick,pre:"carb top-up before"};
+   if(E+60>=1110){o.d=E+60;o.s2=Math.min(1350,o.d+150);why.d="recovery meal after"}else{o.s2=E+30;o.d=Math.max(1140,o.s2+180);why.s2="recovery, within 30 min of finishing"}}
+  else if(T>=600){o.b=Math.max(390,T-150);o.s1=E+30;o.l=Math.max(780,o.s1+120);o.pre=o.l+150;o.d=Math.max(1140,o.pre+150);o.s2=Math.min(1380,Math.max(1290,o.d+120));
+   why={b:"about 2½ h before "+kick,s1:"recovery snack after"}}
+  else{o.pre=Math.max(330,T-45);o.b=E+30;o.s1=o.b+150;o.l=o.s1+150;why={pre:"small carb top-up before",b:"recovery breakfast after"}}}
+ const M=getMt()[D]||{};let own=false;for(const s in o){const v=toMin(M[s]);if(v!=null){o[s]=v;why[s]="your time";own=true}}
+ return {o,why,ss:T!=null?ss:null,T,E:T!=null?T+SESS_K[ss.k].len:null,own};
+}const CKEY="health-hub-cal";let CAL=read(CKEY),CALMAP={};
 function buildCal(){CALMAP={};for(const e of (CAL&&CAL.ev)||[])(CALMAP[e.d]=CALMAP[e.d]||[]).push(e)}buildCal();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pad=n=>String(n).padStart(2,"0");
@@ -302,8 +331,7 @@ function events(d){
  if(w&&dk){const ps=session(w,dk).filter(p=>p.k!=="wu"&&p.k!=="cd");
   if(dk==="thu")out.push({c:"T",l:"A",t:"Activation before rugby",s:"About 15 min",w,dk});
   else out.push({c:"T",l:"T",t:ps.slice(0,2).map(headOf).join(" + "),s:(dk==="tue"?"Morning · ":"")+"About "+Math.round(sessMin(w,dk)/5)*5+" min",w,dk,done:!!TS.done[w+"-"+dk]});}
- if(di===1||di===3)out.push({c:"R",l:"R",t:"Rugby training",s:"Evening"});
- if(di===5)out.push({c:"M",l:"R",t:"Match day",s:"Eat well the night before"});
+ {const ss=getSess()[DN[di]];if(ss&&SESS_K[ss.k]){const K=SESS_K[ss.k];out.push({c:K.c,l:"R",t:ss.k==="match"?"Match day":K.n,s:(ss.k==="match"?"Kick-off ":"")+t12(ss.t)})}}
  if(di===6&&w)out.push({c:"Z",l:"Z",t:"Rest day",s:"Walk, stretch, eat well"});
  const k=iso(d);
  for(const e of myEvents(d))out.push({c:"P",l:e.imp?"C":"E",t:e.t,s:t12(e.tm)+(e.imp?" · your calendar":e.rep?" · every week":"")});
@@ -386,8 +414,8 @@ function renderDash(){
  const L=TS.log,rv=[["2k row · week 1",L["1-tue-met"]],["9 × 1:40 · week 2",L["2-tue-met"]],["9 × 1:40 · week 6",L["6-tue-met"]],["9 × 1:40 · week 10",L["10-tue-met"]],["2k row · week 12",L["12-tue-met"]]];
  P.push(`<section class="pn"><h3>Rowing tests</h3><div class="rowt">${rv.map(([n,v])=>`<span>${n}</span><b>${v?esc(v):"–"}</b>`).join("")}</div><p class="mute" style="margin-top:auto">Log them in the training app. The 9 × 1:40 score is your average metres.</p></section>`);
  // 9. next match
- let nm=0;while(dow(addD(today,nm))!==5)nm++;
- P.push(`<section class="pn"><h3>Next match</h3><div class="big">${nm===0?"Today":nm===1?"Tomorrow":nm+" days"}</div><div class="mute">${lbl(addD(today,nm),{weekday:"long",day:"numeric",month:"short"})}</div><p class="mute" style="margin-top:auto">${nm<=1?"Big carb meal about 6 hours before kick-off. Drink steadily.":"Train hard early in the week, keep Friday light."}</p></section>`);
+ {const SS=getSess();let nm=0;while(nm<7&&!(SS[DN[dow(addD(today,nm))]]||{}).k?.startsWith("match"))nm++;
+ P.push(nm<7?`<section class="pn"><h3>Next match</h3><div class="big">${nm===0?"Today":nm===1?"Tomorrow":nm+" days"}</div><div class="mute">${lbl(addD(today,nm),{weekday:"long",day:"numeric",month:"short"})} · kick-off ${t12(SS[DN[dow(addD(today,nm))]].t)}</div><p class="mute" style="margin-top:auto">${nm<=1?"Big carb meal about 6 hours before kick-off. Drink steadily.":"Train hard early in the week, keep the day before light."}</p></section>`:`<section class="pn"><h3>Next match</h3><div class="big">None set</div><p class="mute" style="margin-top:auto">Tap a day and set its session to Match.</p></section>`)}
 
  // 10. 12 weeks, day by day
  let hc="",nS=0,nD=0;const HD=["M","T","W","T","F","S","S"];
@@ -428,8 +456,7 @@ function openDay(d){
   if(dk!=="thu")h+=`<label class="done"><input type="checkbox" id="xdone" ${TS.done[w+"-"+dk]?"checked":""}> Session done</label>`;
   h+=`<div class="go"><a href="index.html" data-gotrain="${w}">Open in training app</a></div>`;
  }
- if(di===1||di===3)h+=`<h3><span class="dot" style="background:var(--ru)"></span>Rugby training</h3><p class="mute">Evening.${di===1?" Morning session first, so keep it sharp.":" Activation before you go."}</p>`;
- if(di===5)h+=`<h3><span class="dot" style="background:var(--mt)"></span>Match day</h3><p class="mute">Biggest meal about 6 hours before kick-off. Drink steadily through the day.</p>`;
+ h+=sessBlock(DN[di]);
  const me=myEvents(d),k=iso(d),td=H.todos.filter(t=>t.d===k);
  h+=`<h3><span class="dot" style="background:var(--pe)"></span>Your events</h3>`;
  h+=me.map(e=>`<div class="my"><span><b>${esc(e.t)}</b> <small class="mute">${t12(e.tm)}${e.rep?" · every week":""}${e.imp?" · from your calendar":""}</small></span>${e.imp?"":`<button class="x" data-evdel="${e.id}" aria-label="Delete ${esc(e.t)}${e.rep?" (every week)":""}">×</button>`}</div>`).join("")||`<p class="mute">Nothing else on.</p>`;
@@ -437,13 +464,32 @@ function openDay(d){
  h+=`<div class="go"><button data-addon="${k}">+ Add event</button></div>`;
  h+=`<h3><span class="dot" style="background:var(--fd)"></span>Meals · ${fmt(f.k)} kcal · ${Math.round(f.p)} g protein</h3>`;
  if(f.tg){const pc=Math.min(100,f.k/f.tg.k*100);h+=`<div class="mute">Target ${fmt(f.tg.k)} kcal · ${f.tg.p} g protein (${Math.round(f.k/f.tg.k*100)}%)</div><div class="bar"><i style="width:${pc}%"></i></div>`}
- h+=f.rows.map(r=>`<div class="slot"><b>${r.n}</b><span>${r.its.length?r.its.map(i=>esc(i.n)+(i.s!==1?` <small>×${i.s}</small>`:"")).join("<br>"):`<small>Nothing planned</small>`}</span><small>${r.t}</small></div>`).join("");
+ {const TL=dayTimes(f.D),rows=f.rows.slice().sort((a,b)=>TL.o[a.s]-TL.o[b.s]);let marked=!TL.ss;
+  const bar=()=>{const K=SESS_K[TL.ss.k];return `<div class="sessbar"><span aria-hidden="true">${K.e}</span> <b>${esc(K.n)}</b> ${fmtT(TL.T)}–${fmtT(TL.E)}</div>`};
+  h+=rows.map(r=>{let pre="";if(!marked&&TL.o[r.s]>TL.T){marked=true;pre=bar()}
+   return pre+`<div class="slot"><b>${r.n}${TL.why[r.s]?`<small class="why">${esc(TL.why[r.s])}</small>`:""}</b><span>${r.its.length?r.its.map(i=>esc(i.n)+(i.s!==1?` <small>×${i.s}</small>`:"")).join("<br>"):`<small>Nothing planned</small>`}</span><input type="time" class="mt" data-mt="${r.s}" value="${hhmm(Math.round(TL.o[r.s]/15)*15)}" step="900" aria-label="${esc(r.n)} time"></div>`}).join("")+(marked?"":bar());
+  h+=`<p class="mute" style="font-size:12px">Tap a time to change it. ${TL.ss?"Times are planned around your session.":""}</p>`;
+  if(TL.own)h+=`<div class="go"><button id="mtreset">Reset meal times</button></div>`}
  h+=`<div class="go"><a href="${FUEL}" data-gofuel="${f.D}">Open ${DN[di]==="Mon"?"Monday":lbl(d,{weekday:"long"})} in Fuel plan</a></div>`;
  if(!(FS&&FS.plan))h+=`<p class="sample">These are Fuel plan's sample meals. Your own show when this hub and Fuel plan are opened from your GitHub links on the same phone.</p>`;
  $("drawer").innerHTML=h;$("drawer").hidden=false;$("scrim").hidden=false;$("xclose").focus();
+ wireDay(d);
  const dn=$("xdone");if(dn)dn.onchange=()=>{TS=read(TKEY)||TS;TS.done=TS.done||{};TS.done[w+"-"+dk]=dn.checked;write(TKEY,TS);render()};
 }
-function closeDay(){$("drawer").hidden=true;$("scrim").hidden=true}
+function sessBlock(D){
+ const ss=getSess()[D]||null,K=ss&&SESS_K[ss.k];
+ const tip=!ss?"No session. Meals use the standard times.":ss.k==="match"?"Biggest meal about 6 hours before kick-off. Drink steadily through the day.":ss.k==="gym"?"Fuel with carbs before, protein and carbs after.":"Carb top-up about an hour before, recovery snack straight after.";
+ return `<h3><span class="dot" style="background:var(--${ss&&ss.k==="match"?"mt":"ru"})"></span>${K?esc(K.n)+" · "+t12(ss.t):"Session"}</h3>
+ <div class="sessed"><select id="hs-k" aria-label="Session"><option value="">No session</option>${Object.entries(SESS_K).map(([k,v])=>`<option value="${k}" ${ss&&ss.k===k?"selected":""}>${v.n}</option>`).join("")}</select>${ss?`<input type="time" id="hs-t" value="${esc(ss.t)}" step="900" aria-label="Start time"><select id="hs-mv" aria-label="Move to another day"><option value="">Move to…</option>${DN.filter(x=>x!==D).map(x=>`<option value="${x}">${x}${getSess()[x]?" (swap)":""}</option>`).join("")}</select>`:""}</div>
+ <p class="mute">${tip} Changes show in Fuel plan too.</p>`}
+// session and meal-time edits from the day panel
+function wireDay(d){const D=DN[dow(d)],again=()=>{render();openDay(d)};
+ const k=$("hs-k");if(k)k.onchange=()=>{const S=getSess();if(!k.value)delete S[D];else S[D]={k:k.value,t:(S[D]&&S[D].t)||(k.value==="match"?"15:00":k.value==="gym"?"18:00":"19:00")};putShared("sess",S);again()};
+ const t=$("hs-t");if(t)t.onchange=()=>{if(!/^\d{2}:\d{2}$/.test(t.value))return;const S=getSess();if(S[D]){S[D].t=t.value;putShared("sess",S);again()}};
+ const mv=$("hs-mv");if(mv)mv.onchange=()=>{const to=mv.value;if(!to)return;const S=getSess(),a=S[D],b=S[to];S[to]=a;if(b)S[D]=b;else delete S[D];putShared("sess",S);again()};
+ document.querySelectorAll("#drawer [data-mt]").forEach(inp=>inp.onchange=()=>{if(!/^\d{2}:\d{2}$/.test(inp.value))return;const M=getMt();M[D]=Object.assign({},M[D],{[inp.dataset.mt]:inp.value});putShared("mtime",M);again()});
+ const rs=$("mtreset");if(rs)rs.onclick=()=>{const M=getMt();delete M[D];putShared("mtime",M);again()};
+}function closeDay(){$("drawer").hidden=true;$("scrim").hidden=true}
 function openAdd(k){
  $("drawer").innerHTML=`<button class="close" id="xclose">Close</button><h2>Add event</h2><p class="mute">It shows on your calendar here, and goes into your phone calendar if you use "Add training to my calendar".</p>
  <form class="evf" id="evform"><label>What<input id="ef-t" required maxlength="80" autocomplete="off"></label><label>Date<input type="date" id="ef-d" value="${k}" required></label><label>Time (optional)<input type="time" id="ef-tm"></label><label>Repeats<select id="ef-r"><option value="">Doesn't repeat</option><option value="weekly">Every week</option></select></label><div class="go"><button>Save event</button></div></form>`;
