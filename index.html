@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/hub-180.png">
+<link rel="icon" type="image/png" href="icons/hub-192.png">
+<meta name="theme-color" content="#3A557C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>12-week strength block</title>
 <meta name="claude:search" content="A 12-week CrossFit-style strength programme with four sessions a week plus pre-rugby activation and a Sunday rest day, planned around rugby training and a Saturday match. Rotates squats, presses, Olympic lifts and gymnastics every four weeks, with EMOMs, aerobic AMRAPs, short upper-body pieces and classic benchmark workouts. Enter your maxes to see kilos, log each session and track progress and retests.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -149,6 +157,15 @@ input,select{background:#fff;border-radius:12px}
 .tick{width:54px;height:46px;padding:0;border-radius:14px;font-size:20px;background:var(--soft);border:2px solid var(--line);color:var(--mute)}
 .tick[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .pr{display:inline-block;background:#fff1cc;color:#7a5200;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-left:6px;vertical-align:2px}
+.plates{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--soft);border-radius:14px;padding:8px 12px;margin:6px 0 8px;font-size:14px}
+.pll{font-weight:700;color:var(--band)}
+.pls{display:inline-flex;align-items:center;gap:2px;height:46px}
+.pls .collar{width:6px;height:26px;background:#8a96a6;border-radius:2px;margin-right:2px}
+.pls .sleeve{width:22px;height:10px;background:#b5bfcc;border-radius:0 4px 4px 0}
+.pl{display:grid;place-items:center;width:20px;border-radius:4px;color:#fff;font:700 10px Inter,sans-serif;font-style:normal;writing-mode:vertical-rl;transform:rotate(180deg)}
+.p25{height:46px;background:#d0342c}.p20{height:46px;background:#2364aa}.p15{height:40px;background:#e0b100;color:#14202f}.p10{height:34px;background:#2e8b57}
+.p5{height:28px;background:#fff;color:#14202f;box-shadow:inset 0 0 0 1.5px #8a96a6}.p2_5{height:24px;width:14px;background:#d0342c}.p1_25{height:20px;width:12px;background:#9aa3ad}
+.barsel{display:flex;align-items:center;gap:6px;margin-left:auto;color:var(--mute);font-size:13px}.barsel select{min-height:36px;padding:4px 8px}
 .prmax{margin-top:8px;background:#fff1cc;color:#5c3d00}
 .fin{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .fin b{font:700 24px "Barlow Condensed",sans-serif;text-transform:uppercase}
@@ -175,7 +192,7 @@ input,select{background:#fff;border-radius:12px}
 <button data-tab="progress" aria-pressed="false">Progress</button>
 <button data-tab="setup" aria-pressed="false">My maxes</button>
 <button data-tab="about" aria-pressed="false">How it works</button>
-<a class="hublink" href="hub.html">Health hub →</a>
+<a class="hublink" href="hub.html">Hub →</a>
 </nav>
 </div>
 </header>
@@ -371,6 +388,15 @@ function woCount(w,d){let n=0,t=0;for(const {p,rows} of woRows(w,d))rows.forEach
 function otherLogs(lift,w,d,k){const out=[];for(let ww=1;ww<=12;ww++)for(const dd of ["mon","tue","wed","fri"])for(const q of session(ww,dd))if(q.t==="str"&&q.lift===lift&&!(ww===w&&dd===d&&q.k===k)){const v=parseFloat(S.log[lkey(ww,dd,q.k)]);if(v>0)out.push({w:ww,v})}return out}
 function topOf(lk){let top=0;for(const [k,v] of Object.entries(S.sets))if(k.startsWith(lk+"#")){const x=parseFloat(v);if(x>top)top=x}return top}
 function syncLog(lk){const top=topOf(lk);if(top>0)S.log[lk]=String(top)}
+// plate calculator: what to load on each side of the bar
+const PL=[25,20,15,10,5,2.5,1.25];
+function platesHTML(kg,label){const v=parseFloat(String(kg).replace(",",".")),bar=+S.bar||20;let inner;
+ if(!(v>0))inner=`<span class="mu">Type a weight to see the plates</span>`;
+ else if(v<bar)inner=`<span class="mu">Lighter than the ${bar} kg bar</span>`;
+ else{let side=(v-bar)/2;const out=[];for(const p of PL)while(side>=p-1e-9){out.push(p);side-=p}
+  inner=out.length?`<span class="pls" aria-hidden="true"><i class="collar"></i>${out.map(p=>`<i class="pl p${String(p).replace(".","_")}">${p}</i>`).join("")}<i class="sleeve"></i></span><span><b>${out.join(" + ")}</b> each side</span>`:`<span><b>Just the bar</b></span>`;
+  if(side>0.01)inner+=`<span class="mu">Can't make ${v} kg exactly. Closest is ${+(v-side*2).toFixed(2)} kg.</span>`}
+ return `<div class="plates" aria-live="polite"><span class="pll">${esc(label)} · ${v>0?v+" kg":"–"}</span>${inner}<label class="barsel">Bar <select data-bar>${[20,15,10].map(b=>`<option value="${b}"${b===bar?" selected":""}>${b} kg</option>`).join("")}</select></label></div>`}
 function woPiece(w,d,p,rows,lab){
  const plain=p.kind==="Warm-up"||p.kind==="Cool-down",lk=lkey(w,d,p.k);
  const tickBtn=(key,on,rest,lbl)=>`<button class="tick" data-tick="${key}"${rest?` data-rest="${rest}"`:""} aria-pressed="${on}" aria-label="${lbl}">✓</button>`;
@@ -382,7 +408,8 @@ function woPiece(w,d,p,rows,lab){
    return `<div class="set${on?" ok":""}${r.opt?" opt":""}"><span class="sn">${r.att?"A"+r.att:i+1}</span><span class="sd">${r.att?`Attempt ${r.att}: new best (optional)`:`${r.r} ${r.r===1?"rep":"reps"} @ ${r.pc}%`}</span><input data-skg="${key}" inputmode="decimal" value="${esc(shown)}" placeholder="kg" aria-label="${r.att?"Attempt "+r.att:"Set "+(i+1)} weight in kg">${tickBtn(key,on,p.test?180:120,(r.att?"Attempt "+r.att:"Set "+(i+1))+" done")}</div>`}).join("");
   return `<section class="wp"><div class="ph">${lab}${esc(p.title)}${pr?`<span class="pr">🏆 New best: ${top} kg</span>`:""}</div>
   <p class="last">${last?`Last time: ${last.v} kg in week ${last.w}`:"First time logging this lift"}${m?` · your max ${Math.round(m.v)} kg${m.est?" (estimated)":""}`:""}</p>
-  ${p.note?`<div class="ln mu">${esc(p.note)}</div>`:""}${sets}
+  ${p.note?`<div class="ln mu">${esc(p.note)}</div>`:""}${(()=>{const nx=rows.findIndex((r,i)=>!r.opt&&S.sets[skey(w,d,p.k,i)]==null),ni=nx<0?0:nx,nk=skey(w,d,p.k,ni),r=rows[ni];
+   return nx<0?platesHTML(top||r.kg,"Top set"):platesHTML(S.sets[nk]??woKg[nk]??r.kg,"Next: set "+(ni+1))})()}${sets}
   ${newMax?`<button class="prmax" data-setmax="${p.lift}" data-kg="${top}">Make ${top} kg my new ${esc(LIFTS[p.lift].toLowerCase())} max</button>`:""}</section>`}
  const key=skey(w,d,p.k,0),on=S.sets[key]!=null,sc=SCORE[p.score],head=plain?p.kind:(p.fmt||p.title||p.kind);
  const desc=plain?`<div class="mu desc">${esc(p.lines.join(" "))}</div>`:`<div class="desc">${p.lines.flatMap(l=>splitLines(paceTxt(l))).map(([c,t])=>`<div class="${c}">${esc(t)}</div>`).join("")}${p.note?`<div class="ln pur">${esc(p.note)}</div>`:""}</div>`;
@@ -442,13 +469,20 @@ $("wo").addEventListener("click",e=>{
 $("wo").addEventListener("input",e=>{const k=e.target.dataset.skg,l=e.target.dataset.log;
  if(k){woKg[k]=e.target.value;if(S.sets[k]!=null){S.sets[k]=e.target.value.trim();syncLog(k.split("#")[0]);save()}}
  if(l){S.log[l]=e.target.value;save()}});
-$("wo").addEventListener("change",e=>{const k=e.target.dataset.skg;if(k&&S.sets[k]!=null){woFocus=null;renderWO()}});
+$("wo").addEventListener("change",e=>{if(e.target.dataset.bar!==undefined){S.bar=+e.target.value;save();renderWO();const b=$("wo").querySelector("[data-bar]");if(b)b.focus({preventScroll:true});return}
+ const k=e.target.dataset.skg;if(k&&S.sets[k]!=null){woFocus=null;renderWO()}});
+// the plate line follows whichever set you are typing in
+function platesFor(inp){const wp=inp.closest(".wp"),pl=wp&&wp.querySelector(".plates");if(!pl)return;const sn=inp.closest(".set").querySelector(".sn").textContent;
+ pl.outerHTML=platesHTML(inp.value,sn[0]==="A"?"Attempt "+sn.slice(1):"Set "+sn)}
+$("wo").addEventListener("focusin",e=>{if(e.target.dataset.skg)platesFor(e.target)});
+$("wo").addEventListener("input",e=>{if(e.target.dataset.skg)platesFor(e.target)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&WO)closeWO()});
 $("maxes").addEventListener("input",e=>{const k=e.target.dataset.max;if(k){S.max[k]=e.target.value;save()}});
 $("maxes").addEventListener("change",()=>{renderWeek()});
 $("liftsel").addEventListener("change",e=>{S.lift=e.target.value;save();drawChart()});
 addEventListener("claude:export",e=>{const rows=[];for(let w=1;w<=12;w++)for(const d of ["mon","tue","wed","thu","fri"])for(const p of session(w,d))rows.push({Week:String(w),Day:d,Piece:p.t==="str"?p.title:(p.kind+(p.fmt?" "+p.fmt:"")),Details:p.t==="str"?(p.test?"Test: work up to a new 1RM":p.sch.map(r=>`${r[0]}×${r[1]} @ ${r[2]}%`).join(", ")):p.lines.join(" "),Logged:S.log[lkey(w,d,p.k)]||""});e.detail.setRows("#days",rows)});
 
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 function start(data){load(data);if(!S.week)S.week=todayWeek().w;render();goHash()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(d=>start(d||{})):start({});

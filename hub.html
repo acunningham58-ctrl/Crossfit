@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Health hub</title>
-<meta name="claude:search" content="A wall-calendar style health hub that puts a 12-week training programme, rugby days and a weekly meal plan on one calendar. Switch between week and month, tap a day to see its workout and meals, tick sessions done and jump into the training or meal planning app on that day. Soft colour-coded event cards like a family wall calendar, with a to-do list, your own events and calendar file import and export.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/hub-180.png">
+<link rel="icon" type="image/png" href="icons/hub-192.png">
+<meta name="theme-color" content="#3A557C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Hub</title>
+<meta name="claude:search" content="A wall-calendar style hub that puts a 12-week training programme, rugby days and a weekly meal plan on one calendar. Switch between week and month, tap a day to see its workout and meals, tick sessions done and jump into the training or meal planning app on that day. Soft colour-coded event cards like a family wall calendar, with a to-do list, your own events and calendar file import and export.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef2f7;--panel:#fff;--ink:#14202f;--mute:#566377;--line:#e1e7ef;--onink:#fff;--soft:#eef2f7;--band:#3A557C;--acc:#5B794F;--accD:#4a6640;--shadow:0 1px 2px rgba(20,32,47,.06),0 6px 18px rgba(20,32,47,.07);
@@ -263,7 +271,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;padding:0;margin:0
 </nav>
 <main>
 <header class="top">
- <div class="hello"><h1>Health hub</h1><span class="clock" id="clock"></span></div>
+ <div class="hello"><h1>Hub</h1><span class="clock" id="clock"></span></div>
  <div class="ctrls">
   <div class="who" id="who" aria-label="Show on calendar">
    <button class="T" data-f="T" aria-pressed="true" title="Training">T</button>
@@ -296,6 +304,15 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;padding:0;margin:0
    <ol><li>iPhone: open the file and tap <b>Add all</b>.</li><li>Google Calendar: on a computer, Settings → Import &amp; export → Import.</li><li>Outlook: open the file or drag it onto the calendar.</li></ol>
    <p><b>Show my calendar here</b> reads a calendar file from you.</p>
    <ol><li>Google Calendar on a computer: Settings → Import &amp; export → Export. Unzip it and choose the .ics file.</li><li>Outlook: File → Save Calendar.</li><li>Do it again whenever you want it refreshed. It stays on this phone or computer only.</li></ol>
+  </details>
+ </section>
+ <section class="card" id="datacard"><h2>Your data</h2>
+  <p class="mute" style="margin:0">Your training log, meal plan, to-dos and events are saved on this device only. Save a backup now and then, and load it to move everything to another phone or computer.</p>
+  <div class="stack"><button id="bkOut">Save my data</button><label class="filebtn">Load my data<input class="vh" type="file" id="bkIn" accept=".json,application/json"></label></div>
+  <div id="bkInfo" class="mute" role="status"></div>
+  <details id="a2hs"><summary>Put the Hub on your home screen</summary>
+   <ol><li>Open this page in <b>Safari</b> on your iPhone.</li><li>Tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>.</li><li>Open the Hub from its new icon. It opens full screen, works offline in the gym, and Fuel plan and the training app open inside it.</li></ol>
+   <p><b>Important:</b> the home-screen Hub keeps its own copy of your data, separate from Safari. Before you switch, tap <b>Save my data</b> here in Safari, then <b>Load my data</b> in the home-screen Hub.</p>
   </details>
  </section>
 </aside>
@@ -614,7 +631,7 @@ function sessText(w,dk){let L=0;return session(w,dk).map(p=>{if(p.k==="wu")retur
  const b=p.t==="str"?(p.test?TEST:p.sch).map(([s,r,pc])=>{const m=maxOf(p.lift);return `  ${s} x ${r} @ ${pc}%`+(m?` (${r25(m*pc/100)} kg)`:"")}):p.lines.map(x=>"  "+x);
  return "ABCDEFG"[L++]+". "+headOf(p)+"\n"+b.join("\n")}).join("\n\n")}
 function exportIcs(){
- const now=new Date(),st=now.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",V=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Health hub//EN","CALSCALE:GREGORIAN"];
+ const now=new Date(),st=now.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",V=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Hub//EN","CALSCALE:GREGORIAN"];
  const add=(id,sum,desc,d,tm,rep)=>{V.push("BEGIN:VEVENT","UID:"+id+"@health-hub","DTSTAMP:"+st);
   if(tm){const [a,b]=tm.split(":");V.push("DTSTART:"+ymd(d)+"T"+a+b+"00","DURATION:PT1H")}else V.push("DTSTART;VALUE=DATE:"+ymd(d),"DTEND;VALUE=DATE:"+ymd(addD(d,1)));
   if(rep)V.push("RRULE:FREQ=WEEKLY");V.push(fold("SUMMARY:"+icsEsc(sum)));if(desc)V.push(fold("DESCRIPTION:"+icsEsc(desc)));V.push("END:VEVENT")};
@@ -679,6 +696,35 @@ $("tlist").addEventListener("change",e=>{const id=e.target.dataset.tdone;if(!id)
 $("tlist").addEventListener("click",e=>{const b=e.target.closest("[data-tdel]");if(b){H.todos=H.todos.filter(x=>x.id!==b.dataset.tdel);render()}});
 $("tclear").onclick=()=>{H.todos=H.todos.filter(t=>!t.done);render()};
 $("icsOut").onclick=exportIcs;
+// ---------- backup: one file with everything (hub, training app, Fuel plan) ----------
+const BK_KEYS=["strength-block-2027","health-hub","health-hub-cal","fuelplan.v1","fuelplan.shop"];
+const bkInfo=t=>{$("bkInfo").textContent=t};
+async function backupOut(){
+ const data={};for(const k of BK_KEYS){const v=localStorage.getItem(k);if(v!=null)data[k]=v}
+ const now=new Date(),name=`hub-backup-${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}.json`;
+ const txt=JSON.stringify({app:"hub-backup",v:1,at:now.toISOString(),data});
+ const file=new File([txt],name,{type:"application/json"});
+ // iPhone: the share sheet has "Save to Files"; elsewhere a normal download
+ if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia("(pointer:coarse)").matches){
+  try{await navigator.share({files:[file],title:"Hub backup"});bkInfo("Saved. Keep the file in Files or iCloud Drive.");return}catch(e){if(e&&e.name==="AbortError"){bkInfo("Not saved.");return}}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ bkInfo(`Saved as ${name} in your Downloads.`)}
+function backupIn(f){
+ if(!f)return;if(f.size>5e6){bkInfo("That file is too big to be a Hub backup.");return}
+ const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){o=null}
+  if(!o||o.app!=="hub-backup"||!o.data||typeof o.data!=="object"){bkInfo("That isn't a Hub backup file.");return}
+  const keep={};for(const k of BK_KEYS){const v=o.data[k];if(typeof v!=="string")continue;try{JSON.parse(v);keep[k]=v}catch(e){}}
+  if(!Object.keys(keep).length){bkInfo("That backup is empty.");return}
+  const when=o.at&&!isNaN(new Date(o.at))?new Date(o.at).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"an unknown date";
+  if(!confirm(`Replace the data on this device with the backup from ${when}?`)){bkInfo("Nothing changed.");return}
+  const before={};for(const k of BK_KEYS){const v=localStorage.getItem(k);if(v!=null)before[k]=v}
+  try{localStorage.setItem("hub-before-restore",JSON.stringify({at:new Date().toISOString(),data:before}));for(const k of BK_KEYS){if(k in keep)localStorage.setItem(k,keep[k])}}catch(e){bkInfo("Couldn't save it on this device. Storage may be full.");return}
+  location.reload()};
+ r.readAsText(f)}
+$("bkOut").onclick=backupOut;
+$("bkIn").onchange=e=>{backupIn(e.target.files[0]);e.target.value=""};
+if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)$("a2hs").hidden=true;
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("icsIn").onchange=async e=>{const file=e.target.files[0];if(!file)return;const ev=parseIcs(await file.text());
  CAL={name:file.name,ev};try{localStorage.setItem(CKEY,JSON.stringify(CAL))}catch(_){}buildCal();e.target.value="";H.f.P=true;render()};
 $("calInfo").addEventListener("click",e=>{if(e.target.id==="calRm"){CAL=null;localStorage.removeItem(CKEY);buildCal();render()}});
