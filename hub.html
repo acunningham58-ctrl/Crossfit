@@ -431,6 +431,14 @@ function dayTimes(D,d){
   else{o.pre=Math.max(330,T-45);o.b=E+30;o.s1=o.b+150;o.l=o.s1+150;why={pre:"small carb top-up before",b:"recovery breakfast after"}}}
  const M=getMt()[D]||{};let own=false;for(const s in o){const v=toMin(M[s]);if(v!=null){o[s]=v;why[s]="your time";own=true}}
  return {o,why,ss:T!=null?ss:null,T,E:T!=null?T+SESS_K[ss.k].len:null,own};
+}
+// snack names follow when the snack lands (same rule as Fuel plan): before a session, after it, or by time of day
+function slotLabel(s,n,TL){
+ if(!["s1","pre","s2"].includes(s))return n;
+ const t=TL.o[s];
+ if(TL.ss&&TL.T!=null){if(t<TL.T&&TL.T-t<=150&&(s==="pre"||/before|top-up/.test(TL.why[s]||"")))return TL.ss.k==="match"?"Pre-match snack":"Pre-training snack";
+  if(t>=TL.E&&t-TL.E<=60)return "Recovery snack"}
+ return t<720?"Morning snack":t<1020?"Afternoon snack":"Evening snack";
 }const CKEY="health-hub-cal";let CAL=read(CKEY),CALMAP={};
 function buildCal(){CALMAP={};for(const e of (CAL&&CAL.ev)||[])(CALMAP[e.d]=CALMAP[e.d]||[]).push(e)}buildCal();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -643,7 +651,7 @@ function renderDash(){
  const m=monday(today),cw=[...Array(7)].map((_,i)=>{const x=dayFood(addD(m,i));return {d:DN[i],k:x.k,t:x.tg?x.tg.k:0}}),cm=Math.max(...cw.map(x=>Math.max(x.k,x.t)),1);
  P.push(`<section class="pn w2"><h3><span aria-hidden="true">📊</span> Calories this week</h3><div class="legend"><span><span class="key" style="background:var(--s1)"></span>Planned</span>${cw.some(x=>x.t)?`<span><span class="key" style="background:var(--ink);height:2px;vertical-align:middle"></span>Target</span>`:""}</div><div class="bars" role="img" aria-label="Planned calories Monday to Sunday">${cw.map((x,i)=>`<div class="b${i===dow(today)?" now":""}" tabindex="0" data-tip="${x.d}: ${fmt(x.k)} kcal${x.t?` · target ${fmt(x.t)}`:""}"><i style="height:${x.k/cm*100}%"></i>${x.t?`<em style="bottom:${x.t/cm*100}%"></em>`:""}</div>`).join("")}</div><div class="xl">${cw.map(x=>`<span>${x.d}</span>`).join("")}</div>${tbl(["Day","Planned kcal","Target"],cw.map(x=>[x.d,fmt(x.k),x.t?fmt(x.t):"–"]))}</section>`);
  // 7. meals today
- const fd=dayFood(today);
+ const fd=dayFood(today),TLt=dayTimes(DN[dow(today)],today);fd.rows=fd.rows.slice().sort((a,b)=>TLt.o[a.s]-TLt.o[b.s]).map(r=>({...r,t:fmtT(TLt.o[r.s]),n:slotLabel(r.s,r.n,TLt)}));
  P.push(`<section class="pn w2"><h3><span aria-hidden="true">🥗</span> Today's meals</h3><div class="legend"><span>${fmt(fd.k)} kcal · ${Math.round(fd.p)} g protein${fd.dt?" · "+DTN[fd.dt]:""}</span></div><table class="mt">${fd.rows.map(r=>`<tr><td class="mute" style="width:70px">${r.t}</td><td style="width:80px"><b>${r.n}</b></td><td>${r.its.length?r.its.map(i=>esc(i.n)+(i.s!==1?` <small class="mute">×${i.s}</small>`:"")).join("<br>"):`<span class="mute">Nothing planned</span>`}</td></tr>`).join("")}</table><div class="go" style="margin-top:auto"><a href="${FUEL}" data-gofuel="${fd.D}">Open today in Fuel plan</a></div></section>`);
  // 8. shopping list
  P.push(shopPanel());
@@ -709,7 +717,7 @@ function openDay(d){
  {const TL=dayTimes(f.D,d),rows=f.rows.slice().sort((a,b)=>TL.o[a.s]-TL.o[b.s]);let marked=!TL.ss;
   const bar=()=>{const K=SESS_K[TL.ss.k];return `<div class="sessbar"><span aria-hidden="true">${K.e}</span> <b>${esc(K.n)}</b> ${fmtT(TL.T)}–${fmtT(TL.E)}</div>`};
   h+=rows.map(r=>{let pre="";if(!marked&&TL.o[r.s]>TL.T){marked=true;pre=bar()}
-   return pre+`<div class="slot"><b>${r.n}${TL.why[r.s]?`<small class="why">${esc(TL.why[r.s])}</small>`:""}</b><span>${r.its.length?r.its.map(i=>esc(i.n)+(i.s!==1?` <small>×${i.s}</small>`:"")).join("<br>"):`<small>Nothing planned</small>`}</span><input type="time" class="mt" data-mt="${r.s}" value="${hhmm(Math.round(TL.o[r.s]/15)*15)}" step="900" aria-label="${esc(r.n)} time"></div>`}).join("")+(marked?"":bar());
+   return pre+`<div class="slot"><b>${slotLabel(r.s,r.n,TL)}${TL.why[r.s]?`<small class="why">${esc(TL.why[r.s])}</small>`:""}</b><span>${r.its.length?r.its.map(i=>esc(i.n)+(i.s!==1?` <small>×${i.s}</small>`:"")).join("<br>"):`<small>Nothing planned</small>`}</span><input type="time" class="mt" data-mt="${r.s}" value="${hhmm(Math.round(TL.o[r.s]/15)*15)}" step="900" aria-label="${esc(r.n)} time"></div>`}).join("")+(marked?"":bar());
   h+=`<p class="mute" style="font-size:12px">Tap a time to change it. ${TL.ss?"Times are planned around your session.":""}</p>`;
   if(TL.own)h+=`<div class="go"><button id="mtreset">Reset meal times</button></div>`}
  h+=`<div class="go"><a href="${FUEL}" data-gofuel="${f.D}">Open ${DN[di]==="Mon"?"Monday":lbl(d,{weekday:"long"})} in Fuel plan</a></div>`;
