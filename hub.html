@@ -292,7 +292,30 @@ button.prt{cursor:pointer}button.prt:hover{background:#e7ecf3}button.prt:focus-v
 .tbox .ta{grid-row:1/3;grid-column:3;color:var(--mute);font-size:20px}
 .tbox.ok .te{background:var(--acc);color:#fff}
 .pbar i{background:linear-gradient(90deg,var(--band),var(--acc))}
-.srule{font-size:12px;color:#c9d6e8;margin:2px 0 0}</style>
+.srule{font-size:12px;color:#c9d6e8;margin:2px 0 0}
+/* daily fuel panel */
+.pn.fuel{display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:14px;align-items:stretch;background:linear-gradient(135deg,#e7edfb 0%,#f6f3ee 60%,#eef4ea 100%)}
+.fuel .fhd{grid-column:1/-1}.fuel .fhd h3{border-bottom:2px solid var(--band);display:inline-block;padding-bottom:2px}
+.fhead{margin:8px 0 2px;font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1.05;color:var(--ink)}.fhead em{font-style:normal;color:var(--s1)}
+.fsub{margin:0;font-size:13px}
+.fuel .frh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.fuel .frh b{font-size:15px}
+.fpill{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:#ffffff26;color:#dfe7f3;white-space:nowrap}.fpill.lt{background:#fff;color:var(--mute);box-shadow:0 1px 2px #0001}.fpill.ok{background:#e2f4e6;color:#2f6b3a}
+.fring{background:linear-gradient(160deg,#2b3f63,#3A557C);color:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column}
+.frw{position:relative;width:170px;height:170px;margin:4px auto 8px}.frw svg{width:100%;height:100%}
+.frc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.05}.frc b{font-family:"Barlow Condensed",Inter,sans-serif;font-size:36px;letter-spacing:.02em}.frc small{font-size:11px;color:#c9d6e8;text-transform:uppercase;letter-spacing:.08em}
+.frm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto;text-align:center;font-size:12px;color:#c9d6e8}.frm i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}.frm b{display:block;color:#fff;font-size:16px}
+.flog,.ftg{background:#ffffffd9;border-radius:18px;padding:14px;display:flex;flex-direction:column;box-shadow:0 1px 2px #0000000d}
+.fl{display:grid;grid-template-columns:24px 56px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.fl:first-of-type{border-top:0}
+.fl input{width:20px;height:20px;margin:0;accent-color:var(--fd)}.fl .ft{font-size:12px;color:var(--mute)}
+.fl .fn b{display:block;font-size:14px}.fl .fn small{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl .fk{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.fl .fk small{font-weight:600;color:var(--mute)}
+.fl.ate .fn b,.fl.ate .fk{color:var(--accD)}.fl.ate .fn b::after{content:" ✓"}.fl.none{opacity:.5;cursor:default}
+.fb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;font-size:13px;margin-bottom:10px}.fb .fv{font-weight:800;font-variant-numeric:tabular-nums}
+.ftr{grid-column:1/-1;position:relative;height:8px;border-radius:5px;background:#e6ebf2;overflow:hidden}.ftr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.ftr i.pl{opacity:.3}
+.fnote{font-size:12px;margin:8px 0 0}
+@media(max-width:1000px){.pn.fuel{grid-template-columns:1fr 1fr}.fuel .flog{grid-column:1/-1;order:3}}
+@media(max-width:560px){.pn.fuel{grid-template-columns:1fr}.fuel .flog{order:0}}
+</style>
 </head>
 <body>
 <svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
@@ -627,6 +650,34 @@ function prCard(){
  <details class="pradd"><summary>+ Add a best</summary><form id="prform" class="prform"><label>Workout or lift<input name="n" required maxlength="40" placeholder="e.g. Murph" list="prnames" autocomplete="off"></label><datalist id="prnames">${mine.map(m=>`<option value="${esc(m.n)}">`).join("")}</datalist>
  <label>Score<input name="v" required maxlength="20" placeholder="e.g. 53:00"></label><label>Type<select name="u"><option value="time">Time (lower is better)</option><option value="kg">Weight in kg</option><option value="reps">Reps</option><option value="rounds">Rounds + reps</option><option value="metres">Metres</option><option value="cals">Calories</option></select></label>
  <label>Date<input name="d" type="date" required value="${iso(today)}"></label><button class="go1">Save</button></form></details></section>`}
+// ---------- daily fuel: what's planned today, what you've ticked as eaten, and your targets ----------
+function fuelPanel(){
+ const f=dayFood(today),TL=dayTimes(f.D,today),E=(H.eaten&&H.eaten[iso(today)])||{};
+ const rows=f.rows.slice().sort((a,b)=>TL.o[a.s]-TL.o[b.s]),tot=(r,q)=>r.its.reduce((a,i)=>a+i[q],0);
+ const ate={k:0,p:0,c:0,f:0};let nEat=0,nAll=0;
+ for(const r of rows){if(!r.its.length)continue;nAll++;if(E[r.s]){nEat++;for(const q in ate)ate[q]+=tot(r,q)}}
+ const tg=f.tg,pl={k:f.k,p:f.p,c:f.c,f:f.fa},T={k:tg?+tg.k:pl.k,p:tg?+tg.p:pl.p,c:tg?+tg.c:pl.c,f:tg?+tg.f:pl.f},R=Math.round;
+ const any=nEat>0,cur=any?ate:pl;
+ // headline
+ let head;
+ if(!T.p)head=`Nothing planned <em>yet.</em>`;
+ else if(any)head=ate.p>=T.p*0.98?`Protein <em>hit.</em> ${R(ate.p)} of ${R(T.p)} g`:`Protein <em>${R(ate.p)} of ${R(T.p)} g.</em> ${R(T.p-ate.p)} g to go`;
+ else head=pl.p>=T.p*0.95?`Protein <em>on plan.</em> ${R(pl.p)} of ${R(T.p)} g`:`Protein <em>short.</em> ${R(pl.p)} of ${R(T.p)} g planned`;
+ const sub=[nAll?`${nEat} of ${nAll} meals eaten`:"",f.dt?DTN[f.dt]:"",TL.ss?`${SESS_K[TL.ss.k].n} ${fmtT(TL.T)}`:"",tg?"":"Targets: set them in Fuel plan"].filter(Boolean).join(" · ");
+ // ring: outer = calories (planned faint, eaten solid), inner = protein / carbs / fat share of calories
+ const C=r=>2*Math.PI*r,arc=(r,from,len,col,w,op)=>len<=0.001?"":`<circle cx="70" cy="70" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${Math.max(0,C(r)*len-(len<0.999?4:0))} ${C(r)}" stroke-dashoffset="${-C(r)*from}" opacity="${op}"/>`;
+ const kOf=x=>Math.min(1,T.k?x/T.k:0),mk=[[cur.p*4,"#8fb8ff"],[cur.c*4,"#f2b35e"],[cur.f*9,"#6fd3c0"]],mt=mk.reduce((a,x)=>a+x[0],0)||1;
+ let from=0,inner="";for(const [v,col] of mk){inner+=arc(44,from,v/mt,col,8,any?1:.45);from+=v/mt}
+ const svg=`<svg viewBox="0 0 140 140" role="img" aria-label="${R(cur.k)} of ${R(T.k)} kcal${any?" eaten":" planned"}"><g transform="rotate(-90 70 70)"><circle cx="70" cy="70" r="58" fill="none" stroke="#ffffff1f" stroke-width="9"/>${arc(58,0,kOf(pl.k),"#8fd19e",9,.35)}${any?arc(58,0,kOf(ate.k),"#8fd19e",9,1):""}<circle cx="70" cy="70" r="44" fill="none" stroke="#ffffff14" stroke-width="8"/>${inner}</g></svg>`;
+ const mac=[["Protein",cur.p,"#8fb8ff"],["Carbs",cur.c,"#f2b35e"],["Fat",cur.f,"#6fd3c0"]];
+ const ringCard=`<div class="fring"><div class="frh"><b>Daily fueling</b><span class="fpill">${lbl(today,{weekday:"short",day:"numeric",month:"short"})}</span></div><div class="frw">${svg}<div class="frc"><b>${fmt(cur.k)}</b><small>${any?`of ${fmt(T.k)}<br>kcal`:"kcal<br>planned"}</small></div></div><div class="frm">${mac.map(([n,v,c])=>`<span><i style="background:${c}"></i>${n}<b>${R(v)} g</b></span>`).join("")}</div></div>`;
+ // food log
+ const log=`<div class="flog"><div class="frh"><b>Food log</b><span class="fpill lt">${nAll} meal${nAll===1?"":"s"}</span></div>${rows.map(r=>{const k=tot(r,"k"),has=r.its.length;return `<label class="fl${E[r.s]?" ate":""}${has?"":" none"}"><input type="checkbox" data-eat="${r.s}" ${E[r.s]?"checked":""} ${has?"":"disabled"} aria-label="Eaten: ${esc(slotLabel(r.s,r.n,TL))}"><span class="ft">${fmtT(TL.o[r.s])}</span><span class="fn"><b>${slotLabel(r.s,r.n,TL)}</b><small>${has?r.its.map(i=>esc(i.n)+(i.s!==1?` ×${i.s}`:"")).join(" · "):"Nothing planned"}</small></span><span class="fk">${has?`${fmt(k)} <small>kcal</small>`:""}</span></label>`}).join("")}<p class="mute fnote">Tick a meal when you've eaten it. The ring and targets fill from your ticks.</p></div>`;
+ // targets
+ const bars=[["Protein",ate.p,pl.p,T.p,"g","var(--s1)"],["Calories",ate.k,pl.k,T.k,"kcal","var(--fd)"],["Carbs",ate.c,pl.c,T.c,"g","var(--s2)"],["Fat",ate.f,pl.f,T.f,"g","var(--s3)"]];
+ const tgt=`<div class="ftg"><div class="frh"><b>Targets</b><span class="fpill ${pl.p>=T.p*0.95&&Math.abs(pl.k-T.k)<=T.k*0.1?"ok":"lt"}">${!tg?"from your plan":pl.p>=T.p*0.95&&Math.abs(pl.k-T.k)<=T.k*0.1?"plan on target":"plan off target"}</span></div>${bars.map(([n,a,p,t,u,c])=>`<div class="fb"><span>${n}</span><span class="fv">${fmt(R(any?a:p))} / ${fmt(R(t))}${u==="g"?" g":""}</span><span class="ftr"><i class="pl" style="width:${Math.min(100,t?p/t*100:0)}%;background:${c}"></i><i style="width:${Math.min(100,t?a/t*100:0)}%;background:${c}"></i></span></div>`).join("")}<p class="mute fnote">${any?"Solid = eaten so far. Faint = what's planned for the whole day.":"Showing what's planned. Tick meals off to see what you've actually eaten."}</p><div class="go" style="margin-top:auto"><a href="${FUEL}" data-gofuel="${f.D}">Open today in Fuel plan</a></div></div>`;
+ return `<section class="pn w4 fuel"><div class="fhd"><h3><span aria-hidden="true">🍽️</span> Nutrition · ${lbl(today,{weekday:"short",day:"numeric",month:"short"})}</h3><p class="fhead">${head}</p>${sub?`<p class="mute fsub">${esc(sub)}</p>`:""}</div>${ringCard}${log}${tgt}</section>`;
+}
 function renderDash(){
  const w=pWeek(today),P=[],hr=new Date().getHours();
  $("range").innerHTML=`${hr<12?"Good morning <span aria-hidden=\"true\">☀️</span>":hr<18?"Good afternoon <span aria-hidden=\"true\">👋</span>":"Good evening <span aria-hidden=\"true\">🌙</span>"}<span class="rsub">${w?`Week ${w} of 12 · ${esc(weekLabel(w))}`:today<pStart?`Your block starts in ${Math.ceil((pStart-today)/864e5)} days`:"Block finished. Well done"}</span>`;
@@ -637,9 +688,8 @@ function renderDash(){
  // 2. this week
  const ww=w||(today<pStart?1:12),wm=w?monday(today):pStart;
  P.push(`<section class="pn blk">${blockTop}<div class="wkline"><b>${DKS.filter(dk=>TS.done[ww+"-"+dk]).length} of 4</b> ${w?"done this week":"in your first week"}</div><div class="minis">${DKS.map((dk,i)=>{const ok=TS.done[ww+"-"+dk],hd=session(ww,dk).filter(p=>p.k!=="wu"&&p.k!=="cd").map(headOf)[0];return `<button class="mini${ok?" ok":""}" style="border:0;background:none;padding:0" data-day="${iso(addD(wm,[0,1,2,4][i]))}" aria-label="${dk} ${esc(hd)}${ok?", done":""}"><i>${ok?"✓":""}</i>${dk[0].toUpperCase()+dk.slice(1)}<small>${esc(hd)}</small></button>`}).join("")}</div><div class="go" style="margin-top:auto"><button data-gotoday="${ww}">Open training app</button></div></section>`);
- // 3. fuel today
- const f=dayFood(today),tg=f.tg,mx=[["Protein",f.p,tg&&tg.p,"--s1"],["Carbs",f.c,tg&&tg.c,"--s2"],["Fat",f.fa,tg&&tg.f,"--s3"]];
- P.push(`<section class="pn"><h3><span aria-hidden="true">🍽️</span> Fuel today</h3>${ring(tg?f.k/tg.k:1,`<span><b>${fmt(f.k)}</b><small>${tg?`of ${fmt(tg.k)} kcal`:"kcal planned"}</small></span>`)}${mx.map(([n,v,t,c])=>`<div class="mac"><span><span class="key" style="background:var(${c})"></span>${n}</span><span class="tr"><i style="width:${Math.min(100,t?v/t*100:100)}%;background:var(${c})"></i></span><span>${Math.round(v)}${t?` / ${t}`:""} g</span></div>`).join("")}<div class="go" style="margin-top:auto"><a href="${FUEL}" data-gofuel="${f.D}">Open Fuel plan</a></div></section>`);
+ // 3. daily fuel: ring, headline, food log (tick meals off as you eat them) and targets
+ P.push(fuelPanel());
  // 4. up next
  const up=[];for(let i=0;i<10&&up.length<6;i++){const d=addD(today,i);for(const e of events(d))if(e.c!=="F"&&up.length<6)up.push([d,e])}
  const DC={T:"--tr",R:"--ru",M:"--mt",Z:"--rs",P:"--pe",D:"--de"};
@@ -650,9 +700,6 @@ function renderDash(){
  // 6. calories this week
  const m=monday(today),cw=[...Array(7)].map((_,i)=>{const x=dayFood(addD(m,i));return {d:DN[i],k:x.k,t:x.tg?x.tg.k:0}}),cm=Math.max(...cw.map(x=>Math.max(x.k,x.t)),1);
  P.push(`<section class="pn w2"><h3><span aria-hidden="true">📊</span> Calories this week</h3><div class="legend"><span><span class="key" style="background:var(--s1)"></span>Planned</span>${cw.some(x=>x.t)?`<span><span class="key" style="background:var(--ink);height:2px;vertical-align:middle"></span>Target</span>`:""}</div><div class="bars" role="img" aria-label="Planned calories Monday to Sunday">${cw.map((x,i)=>`<div class="b${i===dow(today)?" now":""}" tabindex="0" data-tip="${x.d}: ${fmt(x.k)} kcal${x.t?` · target ${fmt(x.t)}`:""}"><i style="height:${x.k/cm*100}%"></i>${x.t?`<em style="bottom:${x.t/cm*100}%"></em>`:""}</div>`).join("")}</div><div class="xl">${cw.map(x=>`<span>${x.d}</span>`).join("")}</div>${tbl(["Day","Planned kcal","Target"],cw.map(x=>[x.d,fmt(x.k),x.t?fmt(x.t):"–"]))}</section>`);
- // 7. meals today
- const fd=dayFood(today),TLt=dayTimes(DN[dow(today)],today);fd.rows=fd.rows.slice().sort((a,b)=>TLt.o[a.s]-TLt.o[b.s]).map(r=>({...r,t:fmtT(TLt.o[r.s]),n:slotLabel(r.s,r.n,TLt)}));
- P.push(`<section class="pn w2"><h3><span aria-hidden="true">🥗</span> Today's meals</h3><div class="legend"><span>${fmt(fd.k)} kcal · ${Math.round(fd.p)} g protein${fd.dt?" · "+DTN[fd.dt]:""}</span></div><table class="mt">${fd.rows.map(r=>`<tr><td class="mute" style="width:70px">${r.t}</td><td style="width:80px"><b>${r.n}</b></td><td>${r.its.length?r.its.map(i=>esc(i.n)+(i.s!==1?` <small class="mute">×${i.s}</small>`:"")).join("<br>"):`<span class="mute">Nothing planned</span>`}</td></tr>`).join("")}</table><div class="go" style="margin-top:auto"><a href="${FUEL}" data-gofuel="${fd.D}">Open today in Fuel plan</a></div></section>`);
  // 8. shopping list
  P.push(shopPanel());
  // 7. maxes
@@ -674,9 +721,10 @@ function renderDash(){
  P.push(`<section class="pn w2"><h3><span aria-hidden="true">🗓️</span> 12 weeks, day by day</h3><div style="display:flex;gap:22px;flex-wrap:wrap"><div><b class="big" style="font-size:26px">${nD}</b><div class="mute" style="font-size:12px">sessions done</div></div><div><b class="big" style="font-size:26px">${nS-nD}</b><div class="mute" style="font-size:12px">to go</div></div><div><b class="big" style="font-size:26px">12</b><div class="mute" style="font-size:12px">match days</div></div></div>
  <div class="heat" role="img" aria-label="Programme calendar, 12 weeks by 7 days, ${nD} of ${nS} sessions done"><span></span>${[...Array(12)].map((_,i)=>`<span style="text-align:center">${i+1}</span>`).join("")}${hc}</div>
  <div class="legend"><span><span class="key" style="background:var(--s1)"></span>Gym session</span><span><span class="key" style="background:var(--s3)"></span>Activation</span><span><span class="key" style="background:var(--s2)"></span>Match</span><span><span class="key" style="box-shadow:inset 0 0 0 2px #14202f;background:var(--s1)"></span>Done</span></div></section>`);
- // order: Today, Up next (wide), Fuel, block + this week, PR wall, meals + shopping, 12-week grid + calories, training minutes (full width)
+ // P is now: 0 block, 1 daily fuel, 2 up next, 3 training minutes, 4 calories this week, 5 shopping, 6 maxes, 7 rowing, 8 next match, 9 12 weeks
+ // order: Today, Daily fuel (full width), Up next (wide), block + this week, PR wall, shopping, 12-week grid + calories, training minutes (full width)
  // (the old maxes, rowing and next-match cards are no longer shown: the PR wall and Today card cover them)
- const O=[2,1,0,"pr",5,6,10,4,3];P.splice(0,P.length,todayCard(),...O.map(i=>i==="pr"?prCard():P[i]));
+ const O=[1,2,0,"pr",5,9,4,3];P.splice(0,P.length,todayCard(),...O.map(i=>i==="pr"?prCard():P[i]));
  $("cal").innerHTML=`<div class="dash">${P.join("")}</div>`;
 }
 let shopAll=false;
@@ -812,6 +860,10 @@ function parseIcs(txt){
 function renderCalInfo(){$("calInfo").innerHTML=CAL?`Showing ${fmt(CAL.ev.length)} events from <b>${esc(CAL.name)}</b> <button class="x" id="calRm" style="font-size:14px;min-width:0;padding:0 6px;text-decoration:underline">Remove</button>`:""}
 
 // ---------- events ----------
+// daily fuel: tick a meal as eaten (kept for 3 weeks)
+$("cal").addEventListener("change",e=>{const s=e.target.dataset.eat;if(!s)return;
+ const Eo=H.eaten=H.eaten||{},k=iso(today),cut=iso(addD(today,-21));for(const d in Eo)if(d<cut)delete Eo[d];
+ const x=Eo[k]=Eo[k]||{};if(e.target.checked)x[s]=1;else delete x[s];render()});
 $("cal").addEventListener("change",e=>{const k=e.target.dataset.rd;if(!k)return;const raw=e.target.value.trim(),v=raw===""?null:Math.round(+raw);
  if(v!=null&&(isNaN(v)||v<0||v>100)){e.target.value="";return}
  const R=H.ready=H.ready||{},d=iso(today),cut=iso(addD(today,-60));R[d]=Object.assign({},R[d],{[k]:v});
