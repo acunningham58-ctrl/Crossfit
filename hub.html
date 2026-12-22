@@ -200,6 +200,9 @@ header.top button:hover{background:rgba(255,255,255,.22)}
 .seg button{border-radius:999px;background:transparent}
 .seg button[aria-pressed=true]{background:#fff;color:var(--band)}
 .who button{border:2px solid rgba(255,255,255,.7)}
+.who{flex-wrap:wrap}.who button{width:auto;height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.who button[aria-pressed=false]{opacity:1;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#c9d6e8;text-decoration:line-through}
+@media(max-width:560px){.who button{height:36px;padding:0 10px;font-size:13px}}
 button{border-radius:999px;background:var(--soft);border:1.5px solid transparent;transition:background .12s,transform .05s}
 button:hover{background:#e2e8f0}button:active{transform:translateY(1px)}
 input,select{background:#fff;border-radius:12px}
@@ -274,10 +277,10 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;padding:0;margin:0
  <div class="hello"><h1>Hub</h1><span class="clock" id="clock"></span></div>
  <div class="ctrls">
   <div class="who" id="who" aria-label="Show on calendar">
-   <button class="T" data-f="T" aria-pressed="true" title="Training">T</button>
-   <button class="R" data-f="R" aria-pressed="true" title="Rugby">R</button>
-   <button class="F" data-f="F" aria-pressed="true" title="Food">F</button>
-   <button class="P" data-f="P" aria-pressed="true" title="My events and to-dos">E</button>
+   <button class="T" data-f="T" aria-pressed="true" title="Show or hide training"><span aria-hidden="true">🏋️</span> Training</button>
+   <button class="R" data-f="R" aria-pressed="true" title="Show or hide rugby"><span aria-hidden="true">🏉</span> Rugby</button>
+   <button class="F" data-f="F" aria-pressed="true" title="Show or hide food"><span aria-hidden="true">🍽️</span> Food</button>
+   <button class="P" data-f="P" aria-pressed="true" title="Show or hide your events and to-dos"><span aria-hidden="true">📌</span> Events</button>
   </div>
   <div class="seg"><button data-view="dash" aria-pressed="false">Dashboard</button><button data-view="week" aria-pressed="true">Week</button><button data-view="month" aria-pressed="false">Month</button></div>
   <button id="addEv" class="addbtn">+ Event</button><button id="prev" aria-label="Previous">‹</button><button id="today">Today</button><button id="next" aria-label="Next">›</button>

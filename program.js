@@ -41,46 +41,53 @@ const PULL=[
  "Strict chest-to-bar pull-ups 5 × 3","Strict chest-to-bar pull-ups 5 × 4","Weighted strict pull-up 4 × 3 (RPE 8)","Strict pull-ups 3 × 5, bodyweight",
  "Weighted strict pull-up 4 × 2, heavy","Weighted strict pull-up 5 × 1, heavy","Weighted strict pull-up 3 × 1, near your best",null];
 const MON=[
- ["EMOM 12","Engine EMOM, rotate each minute: 12 cal row · 10 toes-to-bar · 12 cal bike · 4 sandbag (or D-ball) over shoulder 70 kg","Part 1 of 3. Same EMOM in weeks 5 and 9 with more reps. Finish each minute with 15+ seconds spare."],
+ ["EMOM 12","Engine EMOM, rotate each minute: 11 cal row · 10 toes-to-bar · 10 cal bike · 4 sandbag (or D-ball) over shoulder 70 kg","Part 1 of 3. Same EMOM in weeks 5 and 7 with more reps. Finish each minute with 15+ seconds spare. Less than 10 s spare on the bike? Take 1 cal off."],
  ["E2MOM × 6","6 power cleans 60 kg + 6 bar-facing burpees","Finish each set in about 60 seconds."],
- ["EMOM 12","Odd: 14 cal bike · Even: 15 kettlebell swings 24 kg","Unbroken swings. Leave 15–20 seconds' rest each minute."],
+ ["EMOM 12","Odd: 12 cal bike · Even: 15 kettlebell swings 24 kg","Unbroken swings. Leave 15–20 seconds' rest each minute."],
  ["EMOM 10","Odd: 10 cal row, easy · Even: 10 air squats + 5 push-ups","Lighter week. Breathe through your nose."],
- ["EMOM 12","Engine EMOM, rotate each minute: 14 cal row · 12 toes-to-bar · 14 cal bike · 5 sandbag (or D-ball) over shoulder 70 kg","Part 2 of 3. More work in the same minute. Still 10+ seconds spare."],
- ["3 × 3 min on, 1 min off","3 power snatches 50 kg · 6 box jump-overs 60 cm, step down · max cal bike for the rest of the 3 minutes","Score: total calories."],
- ["EMOM 12","Odd: 5 hang power snatches 50 kg + 5 lateral burpees · Even: 14 cal row","Snatches unbroken and crisp."],
- ["EMOM 10","Odd: 12 cal bike, easy · Even: 8 toes-to-bar, smooth","Lighter week. Practise efficient kipping."],
- ["EMOM 12","Engine EMOM, rotate each minute: 15 cal row · 15 toes-to-bar · 15 cal bike · 6 sandbag (or D-ball) over shoulder 70 kg","Part 3 of 3. Compare with weeks 1 and 5: same minutes, much more work."],
- ["EMOM 12","Rotate: 12 cal bike · 10 DB box step-overs 22.5 kg · 8 burpees","Steady. Same pace from start to finish."],
- ["4 × 2 min on, 1 min off","8 thrusters 43 kg, then max double-unders for the rest of the 2 minutes","Score: total double-unders."],
+ ["EMOM 12","Engine EMOM, rotate each minute: 12 cal row · 12 toes-to-bar · 11 cal bike · 5 sandbag (or D-ball) over shoulder 70 kg","Part 2 of 3. More work in the same minute. Still 10+ seconds spare."],
+ ["Open rehearsal: 3 × 3 min on, 1 min off","3 power snatches 50 kg · 6 box jump-overs 60 cm, step down · max cal bike for the rest of the 3 minutes","Score: total calories. Treat it like an Open workout: plan your sets before you start, warm up for the movements, write your score down."],
+ ["EMOM 12","Engine EMOM, rotate each minute: 13 cal row · 14 toes-to-bar · 12 cal bike · 6 sandbag (or D-ball) over shoulder 70 kg","Part 3 of 3. Compare with weeks 1 and 5: same minutes, more work."],
+ ["EMOM 10","Odd: 12 cal bike, easy · Even: 8 toes-to-bar, smooth","Lighter week before the Open. Practise efficient kipping."],
+ null,null,null,
  ["Flush","5 minutes easy bike and some hip mobility","Test day. Nothing hard after the lifts."]];
+// Open weeks (likely weeks 9–11): the Open workout is released Thursday night UK time and is due Monday, so Monday is Open day.
+// If you're not doing the Open that week, do the backup workout instead.
+const OPEN_BACKUP={
+ 9:"EMOM 12, rotate: 12 cal bike · 10 DB box step-overs 22.5 kg · 8 burpees. Steady, same pace start to finish.",
+ 10:"EMOM 12. Odd: 5 hang power snatches 42.5 kg + 5 lateral burpees · Even: 13 cal row. Snatches unbroken and crisp.",
+ 11:"4 × 2 min on, 1 min off: 8 thrusters 43 kg, then double-unders for the rest of the 2 minutes (if they break down, keep trying: practice counts). Score: total double-unders."};
+const OPEN_NO={9:"27.1",10:"27.2",11:"27.3"};
+const halfSets=sch=>sch.map(([s,r,p])=>[Math.max(1,Math.ceil(s/2)),r,p]);
+const duPractice=w=>`Double-under practice, 3 min: sets of 10–20, rest as needed (goal: ${w<=4?"20":w<=8?"40":"50+"} unbroken${w<=4?" by week 4":w<=8?" by week 8":""}).`;
 const WED=[
  ["For time","Fran: 21-15-9 thrusters 43 kg and pull-ups","Baseline. You'll retest it in week 12, so go hard. Aim under 5 minutes.","time"],
- ["For time, 20 min cap","40 cal row · 30 wall balls 9 kg · 20 power cleans 60 kg · 10 bar muscle-ups · 30 wall balls · 40 cal row","Chipper. Break the cleans early, sets of 5.","time"],
- ["For time","Grace: 30 clean & jerks, 61 kg","Quick singles, 3–6 minutes.","time"],
+ ["For time, 20 min cap","40 cal row · 30 wall balls 9 kg · 20 power cleans 60 kg · 10 bar muscle-ups · 30 wall balls · 40 cal row","Chipper. Break the cleans early, sets of 5. Muscle-ups in sets of 2–3, or singles: don't get stuck under the bar.","time"],
+ ["For time","Grace: 30 clean & jerks, 61 kg","About 65% of your clean & jerk: quick singles, aim for 3–5 minutes.","time"],
  ["AMRAP 20","Cindy: 5 pull-ups, 10 push-ups, 15 air squats","Lighter week. Steady pace, not all-out.","rounds"],
  ["For time","Diane: 21-15-9 deadlifts 102.5 kg and handstand push-ups","Deadlifts in big sets. Aim under 8 minutes.","time"],
  ["4 rounds for time, 25 min cap","Pennywise (from Win Fitness): 40 cal row · 15 DB box step-overs 22.5 kg · 9 ring dips","A grinder. Hold one row pace for all 4 rounds and keep the dips unbroken.","time"],
- ["For time","Isabel: 30 snatches, 61 kg","Power or squat snatch. Aim for 3–6 minutes.","time"],
+ ["Open rehearsal: for time, 16 min cap","3 rounds: 15 cal row · 12 chest-to-bar pull-ups · 9 power snatches 50 kg · then 3 rounds: 30 double-unders · 5 bar muscle-ups","Plan it like the Open: hold back on the first row, break the chest-to-bar early (7 + 5), snatches as fast singles. Double-unders breaking down? 3 singles for each one left. Capped? Write CAP + reps done.","time"],
  ["3 rounds for time","Helen: 400 m run, 21 kettlebell swings 24 kg, 12 pull-ups","Lighter week, so a solid pace but not flat out.","time"],
- ["5 rounds for time","DT: 12 deadlifts, 9 hang power cleans, 6 push jerks, 70 kg","Unbroken sets if you can.","time"],
+ ["5 rounds for time","DT: 12 deadlifts, 9 hang power cleans, 6 push jerks, 60 kg","Scaled from 70 kg (the Rx) to suit a 95 kg clean & jerk. Unbroken sets if you can.","time"],
  ["For time, 25 min cap","50 cal bike · 40 alternating DB snatches 22.5 kg · 30 toes-to-bar · 20 front squats 60 kg · 10 bar muscle-ups","Long chipper. Pace the bike.","time"],
- ["For time","Elizabeth: 21-15-9 squat cleans 61 kg and ring dips","Fast singles on the cleans.","time"],
+ ["For time","Elizabeth: 21-15-9 cleans 61 kg and ring dips","Squat or power clean. Fast singles on the cleans.","time"],
  ["For time","Fran retest: 21-15-9 thrusters 43 kg and pull-ups","Beat your week 1 time.","time"]];
 const FRI_AER=[
  ["AMRAP 18, steady","12 cal row · 10 box step-ups · 8 push-ups · 30 s plank"],
  ["18 min steady row","Rate 20–22, a pace you could talk at the whole way"],
  ["AMRAP 18, steady","15 cal bike · 10 DB push press 2 × 15 kg · 10 walking lunges · 10 hollow rocks"],
  ["20 min easy","10 min row · 10 min bike"],
- ["AMRAP 18, steady","12 cal ski or row · 10 toes-to-bar · 10 goblet squats 24 kg"],
+ ["AMRAP 18, steady","12 cal ski or row · 3 wall walks · 10 goblet squats 24 kg"],
  ["2 × 9 min row, 1 min easy between","Conversation pace, the second block a touch quicker"],
- ["AMRAP 18, steady","10 cal bike · 8 DB box step-ups 15 kg · 6 toes-to-bar · 4 burpee pull-ups"],
+ ["AMRAP 18, steady","10 cal bike · 8 DB box step-ups 15 kg · 5 chest-to-bar pull-ups · 4 burpees over the box"],
  ["3 × 6 min, 1 min easy between","Row, then bike, then run, all at a pace you could talk at"],
- ["AMRAP 15, steady","12 cal row · 10 ring rows · 10 DB thrusters 2 × 12.5 kg"],
+ ["AMRAP 15, steady","12 cal row · 2 wall walks · 10 DB thrusters 2 × 12.5 kg"],
  ["15 min steady row","Rate 20–22, a pace you could talk at the whole way"],
- ["AMRAP 18, steady","15 cal bike · 10 push-ups · 10 box step-ups · 5 bar-facing burpees"],
+ ["AMRAP 18, steady","15 cal bike · 10 alternating DB snatches 15 kg · 10 box step-ups · 5 burpees over the dumbbell"],
  ["8 min easy","Bike or row, nice and light"]];
 const TUE=[
- ["Test","2,000 m row for time","Baseline. You'll retest it in week 12. Rugby tonight, so 10 min easy bike after.","time"],
+ ["Test","2,000 m row for time","Baseline. You'll retest it in week 12. Your 1 km of 3:25.6 points to about 7:20 (1:50 per 500 m): start there and speed up after 1,000 m if you can. Rugby tonight, so 10 min easy bike after.","time"],
  ["9 × 1:40 on, 0:20 off","Row 5 rounds, rest 2 min, then 4 more rounds","Repeat test in weeks 2, 6 and 10: same workout, watch the metres go up. Aim for the same distance every round.","metres"],
  ["4 × 750 m, 2:30 rest","Row at your 2k pace + 3 s per 500 m","Hold the split. The last one is the test.","pace"],
  ["20 min steady row","Conversation pace, rate 20–22","Lighter week.",""],
@@ -117,7 +124,7 @@ const WU={
  mon:"3 min easy row, then 2 rounds: 10 air squats, 10 PVC pass-throughs, 5 inchworms, 10 banded pull-aparts. Plyos for rugby: 3 × 3 broad jumps and 3 × 3 lateral bounds each side, full recovery. Empty-bar complex for today's lift × 3.",
  tue:"3 min easy row, then 2 rounds: 10 scap pull-ups, 10 push-ups, 10 PVC pass-throughs, 20 s handstand hold, 10 banded face pulls.",
  wed:"Before the workout, do one easy round of it at the pace you plan to hold. 3 min easy bike, then 2 rounds: 10 push-ups, 10 scap pull-ups, 10 banded pull-aparts, 10 lunges. Build up on the press.",
- fri:"5 min easy row or bike, then 2 rounds: 10 kip swings, 5 hollow-to-arch rocks, 10 PVC pass-throughs, 5 empty-bar snatch or clean drills."};
+ fri:"3 min easy row or bike, then 2 rounds: 10 kip swings, 5 hollow-to-arch rocks, 10 PVC pass-throughs, 5 empty-bar snatch or clean drills."};
 const CD="5 min easy walk or bike, then stretch hips, hamstrings and lats.";
 const CD_MON="10 min easy bike to flush the legs, then stretch quads, hips and hamstrings.";
 
@@ -127,7 +134,15 @@ function txt(k,kind,fmt,title,lines,note,score){return {k,t:"txt",kind,fmt,title
 function session(w,d){
  const b=blockOf(w),i=wib(w),P=[];
  if(d==="mon"){
-  P.push(txt("wu","Warm-up","","Warm-up",[WU.mon]));
+  P.push(txt("wu","Warm-up","","Warm-up",[WU.mon+(w<12?" "+duPractice(w):"")]));
+  if(OPEN_BACKUP[w]){
+   // Open Monday: the Open workout first while fresh, then the lifts at half the sets
+   P.push(txt("met","Metcon","CrossFit Open "+OPEN_NO[w],"",[`Do this week's Open workout (${OPEN_NO[w]}). It comes out on Thursday night UK time and must be submitted by Monday. Not doing the Open, or not this week? Do this instead: ${OPEN_BACKUP[w]}`],"Warm up for the exact movements, plan your sets before you start, and pace the first minutes like you practised in weeks 6 and 7. Dates move a little each year: check games.crossfit.com and swap Mondays if needed. Rest 10 minutes before the lifts.","score"));
+   const o=OLY[w-1];P.push(strPiece("oly",o[0],o[1],halfSets(o[2]),"Half the usual sets after the Open workout. Legs or grip shot? Skip it today."));
+   const s=SQ_PEAK[i];P.push(strPiece("sq","bs",LIFTS.bs,halfSets(s),"Half the usual sets. Same weights."));
+   P.push(txt("cd","Cool-down","","Cool-down",[CD_MON]));
+   return P;
+  }
   const o=OLY[w-1];P.push(strPiece("oly",o[0],o[1],o[2],o[3]));
   if(i===3&&b<3){const c=strPiece("sq","bs","Back squat check-in: EMOM 6",[[6,6,65]],b===1?"6 reps every minute for 6 minutes. Week 8 repeats it, so note how the last set felt.":"Same as week 4. Go to 67.5% if week 4 felt easy. Reps should look sharper than last time.");c.min=10;P.push(c)}else{
   const sq=b===2?"fs":"bs",sch=b<3?WAVE[i]:SQ_PEAK[i];
@@ -136,7 +151,7 @@ function session(w,d){
   const m=MON[w-1];P.push(txt("met","Metcon",m[0],"",[m[1]],m[2]+(w<12?" Legs worked, not wrecked: tomorrow is a double day.":""),w===12?"":"score"));
  }
  if(d==="wed"){
-  P.push(txt("wu","Warm-up","","Warm-up",[WU.wed]));
+  P.push(txt("wu","Warm-up","","Warm-up",[WU.wed+(w<12?" "+duPractice(w):"")]));
   const pr=["bp","sp","pp"][b-1],sch=b<3?WAVE[i]:PP_PEAK[i];
   P.push(strPiece("pr",pr,LIFTS[pr]+(sch?"":": test"),sch,"2 minutes' rest between sets."));
   const m=WED[w-1];P.push(txt("met","Metcon",m[0],"",[m[1]],m[2],m[3]));
@@ -153,7 +168,7 @@ function session(w,d){
   return P;
  }
  if(d==="fri"){
-  P.push(txt("wu","Warm-up","","Warm-up",[WU.fri]));
+  P.push(txt("wu","Warm-up","","Warm-up",[WU.fri+(w<12?" "+duPractice(w):"")]));
   const fo=FRI_OLY[w-1];
   if(fo)P.push(strPiece("oly2",fo[0],fo[1],fo[2],"Day before the match: stop if it feels slow. Legs heavy? Move this to Sunday."));
   else P.push(txt("tech","Technique","","",[FRI_TECH[b-1]]));
@@ -170,14 +185,14 @@ const PLUS=[
  ["Superset, 4 rounds","8 Pendlay rows (bar back to the floor every rep) · 10 hanging leg raises","From your gym book. Strict, no swinging."],
  ["Superset, 4 rounds","8 incline DB rows 25 kg, 2 s hold at the top · max bar dips, stop 2 short of failure","From your gym book. Go above 25 kg if all 8 reps are clean."],
  ["For time, then core","40 push presses at 45 kg (half your bodyweight), then 3 rounds: 20 s straight-arm hold or ski · 10 leg raises · 1 min high plank","From your gym book: you did 40 at 40 kg in 2:48. Beat it with more weight."]];
-const WED_PLUS={1:0,3:3,5:2,7:5,8:1,9:4,11:3,12:1};
-const MON_MIN=[12,12,12,10,12,12,12,10,12,12,12,5];
+const WED_PLUS={1:0,3:3,5:2,8:1,9:4,11:5,12:1};
+const MON_MIN=[12,12,12,10,12,12,12,10,20,20,20,5];
 const TUE_MIN=[17,20,21,20,21,20,20,20,22,20,16,22];
-const WED_MIN=[7,20,7,20,10,25,7,14,14,25,10,7];
+const WED_MIN=[7,20,7,20,10,25,16,14,14,25,10,7];
 const GYM_MIN=[10,12,10,10,10,12,12,10,16,14,10,15];
 const FRI_AER_MIN=[18,18,18,20,18,19,18,20,15,15,18,8];
-function pieceMin(w,d,p){const i=wib(w);if(p.min)return p.min;if(p.k==="wu"&&d==="mon")return w===12?8:10;
- if(p.k==="wu")return 8;if(p.k==="cd")return 5;
+function pieceMin(w,d,p){const i=wib(w);if(p.min)return p.min;if(p.k==="wu"&&d==="mon")return w===12?8:13;
+ if(p.k==="wu")return w<12&&d==="wed"?11:d==="fri"?9:8;if(p.k==="cd")return 5;
  if(p.t==="str"){if(p.test)return 18;return p.sch.reduce((a,r)=>a+r[0],0)*(p.k==="sq"||p.k==="pr"?2.5:2)}
  if(p.k==="tech")return 10;if(p.k==="act")return 15;
  if(p.k==="pull")return i===3?4:6;if(p.k==="upper")return w===12?6:(i===3?4:6);
