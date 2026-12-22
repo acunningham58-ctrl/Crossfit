@@ -74,7 +74,7 @@ const WED=[
  ["For time","Elizabeth: 21-15-9 cleans 61 kg and ring dips","Squat or power clean. Fast singles on the cleans.","time"],
  ["For time","Fran retest: 21-15-9 thrusters 43 kg and pull-ups","Beat your week 1 time.","time"]];
 const FRI_AER=[
- ["AMRAP 18, steady","12 cal row · 10 box step-ups · 8 push-ups · 30 s plank"],
+ ["AMRAP 18, steady","12 cal row · 10 box step-ups · 8 kettlebell sumo deadlift high pulls 24 kg · 30 s plank"],
  ["18 min steady row","Rate 20–22, a pace you could talk at the whole way"],
  ["AMRAP 18, steady","15 cal bike · 10 DB push press 2 × 15 kg · 10 walking lunges · 10 hollow rocks"],
  ["20 min easy","10 min row · 10 min bike"],
@@ -101,7 +101,7 @@ const TUE=[
  ["Retest","2,000 m row for time","Beat your week 1 time. Then 15 min easy bike.","time"]];const UPPER=[
  ["Strict handstand push-ups 5 × 5 (deficit if easy) · ring dips 3 × 8","Strict handstand push-ups 3 × 5 · ring dips 2 × 8"],
  ["Handstand walk practice 10 min (kick up, hold, take 5–10 steps) · wall-facing handstand holds 3 × 30 s · DB strict press 3 × 10","Handstand walk practice 8 min · wall-facing handstand holds 2 × 20 s · DB strict press 2 × 10"],
- ["Strict handstand push-ups 5 sets, 2 short of failure · weighted dips 4 × 5","Strict handstand push-ups 2 × 5, easy · ring dips 2 × 8"]];
+ ["Strict handstand push-ups 5 sets, 2 short of failure · bench press 4 × 5 at about 75% of your max (keeps the strength from block 1)","Strict handstand push-ups 2 × 5, easy · ring dips 2 × 8"]];
 const ACT=[
  "5 min easy jog or bike · mini-band lateral walks 2 × 10 each way · glute bridges 2 × 12 · dead bugs 2 × 8 · Copenhagen plank 2 × 20 s each side · A-skips 2 × 20 m · 3 × 20 m build-up runs",
  "5 min easy jog or bike · banded monster walks 2 × 10 · single-leg glute bridges 2 × 10 each · side planks 2 × 20 s each · pogo hops 2 × 15 · B-skips 2 × 20 m · 3 × 20 m build-up runs",
@@ -154,6 +154,7 @@ function session(w,d){
   P.push(txt("wu","Warm-up","","Warm-up",[WU.wed+(w<12?" "+duPractice(w):"")]));
   const pr=["bp","sp","pp"][b-1],sch=b<3?WAVE[i]:PP_PEAK[i];
   P.push(strPiece("pr",pr,LIFTS[pr]+(sch?"":": test"),sch,"2 minutes' rest between sets."));
+  if(DL_WED[w]){const x=DL_WED[w];P.push(strPiece("dl","dl",x[0],x[1],x[2]))}
   const m=WED[w-1];P.push(txt("met","Metcon",m[0],"",[m[1]],m[2],m[3]));
   if(WED_PLUS[w]!=null){const x=PLUS[WED_PLUS[w]];P.push(txt("plus","Accessory",x[0],"",[x[1]],x[2],""))}
  }
@@ -178,10 +179,21 @@ function session(w,d){
  P.push(txt("cd","Cool-down","","Cool-down",[d==="mon"?CD_MON:CD]));
  return P;
 }
+// Wednesday hinge: Monday is squat day, so the deadlift lives here (never heavy squats and deadlifts on the same day).
+// Skipped in weeks whose workout is already hinge-heavy or long: 5 (Diane), 6 (Pennywise), 9 (DT), 10 (25 min chipper).
+const DL_WED={
+ 1:["Deadlift",[[4,5,70]],"Smooth reps, bar close. Leave 2 reps in the tank: rugby tomorrow."],
+ 2:["Deadlift",[[3,5,75]],"Same set-up every rep. Leave 2 in the tank."],
+ 3:["Deadlift",[[4,3,80]],"Heaviest pulls of block 1. Reset each rep, no bouncing."],
+ 4:["Deadlift",[[3,5,60]],"Lighter week: fast and crisp."],
+ 7:["Romanian deadlift",[[3,8,55]],"For your hamstrings, rugby's most common injury. Slow down (3 s), soft knees, stop when your back wants to round."],
+ 8:["Romanian deadlift",[[3,8,50]],"Lighter week. Feel the hamstrings stretch."],
+ 11:["Deadlift",[[1,3,85],[2,2,90]],"Heavy, but leave one rep in the tank. The Open is still on."],
+ 12:["Deadlift: build to a heavy single",[[1,2,80],[1,1,88],[1,1,93]],"Moving fast at 93%? Try a new best, one attempt only. It shows on your PR wall."]};
 const PLUS=[
- ["3 rounds, not for time","30 m front-rack kettlebell carry 2 × 24 kg · 12 AbMat or GHD sit-ups · 20 s L-sit hold","Steady and controlled."],
+ ["3 rounds, not for time","8 rear-foot-elevated split squats each leg (dumbbells, moderate) · 30 m front-rack kettlebell carry 2 × 24 kg · 20 s L-sit hold","Single-leg strength for rugby: same weight both legs, weaker leg first."],
  ["10 min skill","Handstand walk or kick-up practice, then 3 × 5 strict toes-to-bar","Quality reps only."],
- ["3 rounds, not for time","10 DB rows each arm · 12 banded triceps pushdowns · 30 s side plank each side","Shoulders and trunk, not a workout."],
+ ["3 rounds, not for time","10 DB rows each arm · 8 reverse lunges each leg (dumbbells) · 30 s side plank each side","Upper back, single leg and trunk, not a workout."],
  ["Superset, 4 rounds","8 Pendlay rows (bar back to the floor every rep) · 10 hanging leg raises","From your gym book. Strict, no swinging."],
  ["Superset, 4 rounds","8 incline DB rows 25 kg, 2 s hold at the top · max bar dips, stop 2 short of failure","From your gym book. Go above 25 kg if all 8 reps are clean."],
  ["For time, then core","40 push presses at 45 kg (half your bodyweight), then 3 rounds: 20 s straight-arm hold or ski · 10 leg raises · 1 min high plank","From your gym book: you did 40 at 40 kg in 2:48. Beat it with more weight."]];

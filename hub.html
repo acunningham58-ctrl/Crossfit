@@ -242,6 +242,15 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;padding:0;margin:0
 .pn.short .bars{height:96px}
 .pn h3 span[aria-hidden],.side .card h2 span[aria-hidden]{margin-right:2px}
 .side .card .stack button,.side .card .stack .filebtn{justify-content:center}
+/* morning check-in */
+.rdy{margin-top:10px;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px}
+.rdin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.rdin label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#fff}
+.rdin input{width:76px;min-height:40px;text-align:center;font-weight:700;color:var(--ink);border:0}
+.rdb{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-right:8px}
+.rd-g{background:#d8f0cf;color:#2f5a24}.rd-m{background:#fdf0c4;color:#6b4f00}.rd-l{background:#ffe0c7;color:#7a3a0c}.rd-p{background:#ffd3cf;color:#8a1f16}
+.rdmsg{margin:8px 0 0;font-size:14px;color:#fff;font-weight:600}
+.rdavg{margin:4px 0 0;font-size:12px;color:#c9d6e8}
 /* PR wall */
 .prwall h4{margin:8px 0 2px;font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
 .prh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
@@ -521,8 +530,29 @@ function todayCard(){
  const sk=(n,u,e)=>`<span class="streak"><span aria-hidden="true">${e}</span><b>${n}</b> ${u}</span>`;
  return `<section class="pn w4 todaycard"><div class="tdh"><div><h3>Today</h3><div class="tdate">${lbl(today,{weekday:"long",day:"numeric",month:"short"})}</div></div>
  <div><div class="streaks">${sk(st.run,st.run===1?"session in a row":"sessions in a row","🔥")}${sk(st.wk,st.wk===1?"full week":"full weeks","📅")}</div><p class="srule">Streaks count gym sessions ticked done. Today's doesn't count against you until the day is over.</p></div></div>
- <div class="tboxes">${b1}${b2}${b3}</div></section>`;
+ <div class="tboxes">${b1}${b2}${b3}</div>${readyStrip(!!(w&&dk&&dk!=="thu"),ss)}</section>`;
 }
+// ---------- morning check-in: Garmin sleep score and training readiness, typed in by hand ----------
+// Garmin bands. Training readiness: 95+ Prime, 75–94 High, 50–74 Moderate, 25–49 Low, under 25 Poor. Sleep: 90+ Excellent, 80–89 Good, 60–79 Fair, under 60 Poor.
+const trBand=v=>v>=95?["Prime","g"]:v>=75?["High","g"]:v>=50?["Moderate","m"]:v>=25?["Low","l"]:["Poor","p"];
+const slBand=v=>v>=90?["Excellent","g"]:v>=80?["Good","g"]:v>=60?["Fair","m"]:["Poor","p"];
+function readyAdvice(r,gym,ss){
+ if(!r||(r.tr==null&&r.sl==null))return "Add this morning's numbers from Garmin Connect to get advice for today.";
+ const match=ss&&ss.k==="match",what=match?"the match":gym?"today's session":ss?"rugby tonight":"today";let a;
+ if(r.tr==null)a="";
+ else if(r.tr<25)a=match?"Poor readiness on match day: eat and drink well, and give yourself a longer warm-up.":gym?"Poor readiness. Swap today's session for 20 minutes easy on the bike and a stretch, or move it to another day.":"Poor readiness. Keep today easy: a walk and a stretch.";
+ else if(r.tr<50)a=gym?"Low readiness. Do the session but drop a set from each lift, keep the weights at or below plan, and nothing all-out.":`Low readiness. Take it steady before ${what}.`;
+ else if(r.tr<75)a=`Moderate readiness. Go ahead with ${what} as planned and see how the warm-up feels.`;
+ else a=gym?"High readiness. Good day to push the heavy sets.":`High readiness. You're set for ${what}.`;
+ if(r.sl!=null&&r.sl<60)a+=(a?" ":"")+"Poor sleep: skip any max attempts today and aim for an early night.";
+ return a||"Add your training readiness too for advice on today's session."}
+function readyStrip(gym,ss){
+ const R=H.ready||{},r=R[iso(today)]||{},adv=readyAdvice(r,gym,ss);
+ const past=[...Array(7)].map((_,i)=>R[iso(addD(today,-i))]).filter(Boolean),avg=k=>{const v=past.map(x=>x[k]).filter(x=>x!=null);return v.length>1?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null};
+ const chip=(v,band)=>v==null?"":`<span class="rdb rd-${band(v)[1]}">${band(v)[0]}</span>`,at=avg("tr"),as=avg("sl");
+ return `<div class="rdy"><div class="rdin"><label><span aria-hidden="true">😴</span> Sleep score<input type="number" min="0" max="100" inputmode="numeric" data-rd="sl" value="${r.sl??""}" placeholder="0–100"></label>${chip(r.sl,slBand)}
+ <label><span aria-hidden="true">⚡</span> Training readiness<input type="number" min="0" max="100" inputmode="numeric" data-rd="tr" value="${r.tr??""}" placeholder="0–100"></label>${chip(r.tr,trBand)}</div>
+ <p class="rdmsg">${adv}</p>${at!=null||as!=null?`<p class="rdavg">7-day average:${as!=null?` sleep ${as}`:""}${as!=null&&at!=null?" ·":""}${at!=null?` readiness ${at}`:""}</p>`:""}</div>`}
 // ---------- PR wall: lifts, programme benchmarks and your own bests ----------
 const PR_DI={mon:0,tue:1,wed:2,thu:3,fri:4};
 const LOWER={time:1,pace:1};
@@ -771,6 +801,11 @@ function parseIcs(txt){
 function renderCalInfo(){$("calInfo").innerHTML=CAL?`Showing ${fmt(CAL.ev.length)} events from <b>${esc(CAL.name)}</b> <button class="x" id="calRm" style="font-size:14px;min-width:0;padding:0 6px;text-decoration:underline">Remove</button>`:""}
 
 // ---------- events ----------
+$("cal").addEventListener("change",e=>{const k=e.target.dataset.rd;if(!k)return;const raw=e.target.value.trim(),v=raw===""?null:Math.round(+raw);
+ if(v!=null&&(isNaN(v)||v<0||v>100)){e.target.value="";return}
+ const R=H.ready=H.ready||{},d=iso(today),cut=iso(addD(today,-60));R[d]=Object.assign({},R[d],{[k]:v});
+ if(R[d].sl==null&&R[d].tr==null)delete R[d];for(const x of Object.keys(R))if(x<cut)delete R[x];
+ write(HKEY,H);render();const el=document.querySelector(`[data-rd="${k==="sl"?"tr":"sl"}"]`);if(el&&k==="sl"&&el.value==="")el.focus()});
 $("cal").addEventListener("submit",e=>{if(e.target.id!=="prform")return;e.preventDefault();const f=new FormData(e.target),n=String(f.get("n")||"").trim().slice(0,40),v=String(f.get("v")||"").trim().slice(0,20),u=String(f.get("u")),d=String(f.get("d"));
  if(!n||!v||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!["time","kg","reps","rounds","metres","cals"].includes(u))return;
  const same=(H.prs||[]).find(r=>r.n.toLowerCase()===n.toLowerCase());H.prs=(H.prs||[]).concat({id:Date.now().toString(36),n:same?same.n:n,v,u:same?same.u:u,d});write(HKEY,H);render()});
